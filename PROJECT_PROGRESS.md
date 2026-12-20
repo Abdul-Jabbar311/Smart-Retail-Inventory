@@ -2,7 +2,7 @@
 
 | Day | Outcome | Status | Evidence / issue / PR | Next action |
 |---|---|---|---|---|
-| 1 | Independent workspace and GitHub | In Progress | Isolated workspace and empty GitHub destination verified. | Verify the initial push. |
+| 1 | Independent workspace and GitHub | Complete | Isolated workspace and first push to `main` verified. | Await approval to begin Day 2. |
 | 2 | Data and splits | Pending | — | Confirm scope. |
 | 3 | Trained detector | Pending | — | Verify dataset. |
 | 4 | Inventory service | Pending | — | Test snapshots. |
@@ -22,5 +22,6 @@
 
 - **Approval.** The student approved the three Day 1 checkpoints, including the baseline commit and push to the supplied repository.
 - **Repository.** Git initialized on `main` inside the project directory. Fetch and push both point to the verified repository. GitHub reported an empty commit history, and Git advertised zero remote refs before the first push. [Smart Retail Inventory on GitHub](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory)
-- **Branch and last verified SHA.** `main`. The first published SHA is pending.
-- **Baseline files.** `.gitignore`, `AGENTS.md`, `Reference/AGENTS.md`, `README.md`, `requirements.txt`, this log, and six folder placeholders.
+- **Branch and verified baseline.** GitHub’s default branch is `main`. Immediately after the first push, local `HEAD`, the local `origin/main` tracking ref, and GitHub’s `main` all resolved to `0b17603fe8368199f1dabd327c0533bfcc92b984`. The working tree was clean when the baseline was verified. [Initial commit](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/commit/0b17603fe8368199f1dabd327c0533bfcc92b984)
+- **Published files.** GitHub’s tree matched the 12 reviewed paths. It contains `.gitignore`, `AGENTS.md`, `Reference/AGENTS.md`, `README.md`, `requirements.txt`, this log, and six folder placeholders.
+- **Completion update.** This follow-up updates `README.md` and `PROJECT_PROGRESS.md` with the evidence from the initial push.

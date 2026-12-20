@@ -14,4 +14,4 @@ The project targets Python 3.11. In a prepared Windows workspace, `.venv` contai
 
 On Windows with Python 3.11 registered in the Python launcher and no existing `.venv`, `py -3.11 -m venv .venv` creates the environment. Runtime dependencies will be pinned after compatibility testing.
 
-Day 1 establishes the repository and the isolated development environment. See the [eight-day roadmap](Reference/AGENTS.md) for the planned work and the [progress log](PROJECT_PROGRESS.md) for verified milestones.
+Day 1 setup is complete. The isolated development environment and the first push to `main` were verified. See the [eight-day roadmap](Reference/AGENTS.md) for the planned work and the [progress log](PROJECT_PROGRESS.md) for the baseline commit and verification details.
