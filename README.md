@@ -1,0 +1,17 @@
+# AI-Based Smart Retail Inventory Management Using Deep Learning and Computer Vision
+
+Smart Retail Inventory is a university prototype for counting visible products in a shelf photo. The planned workflow lets a shopkeeper review detected products, correct counts, confirm a shelf scan, view low-stock alerts, and export a CSV.
+
+## Prototype scope
+
+- One store, one shelf per scan, and three visually distinct packaged products.
+- A YOLO detector for visible items and a Streamlit interface for review and inventory history.
+- SQLite for local development, with PostgreSQL planned for durable hosted storage.
+
+## Development setup
+
+The project targets Python 3.11. In a prepared Windows workspace, `.venv` contains the isolated interpreter and its packages. From the project root, `.\.venv\Scripts\python.exe --version` reports the version without requiring PowerShell activation.
+
+On Windows with Python 3.11 registered in the Python launcher and no existing `.venv`, `py -3.11 -m venv .venv` creates the environment. Runtime dependencies will be pinned after compatibility testing.
+
+Day 1 establishes the repository and the isolated development environment. See the [eight-day roadmap](Reference/AGENTS.md) for the planned work and the [progress log](PROJECT_PROGRESS.md) for verified milestones.
