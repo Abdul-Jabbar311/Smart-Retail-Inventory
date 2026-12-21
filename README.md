@@ -4,7 +4,7 @@ Smart Retail Inventory is a university prototype for counting visible products i
 
 ## Prototype scope
 
-- One store, one shelf per scan, and a provisional target of 5–10 packaged products. Six products are shortlisted for the demo. [Product shortlist](documentation/requirements.md#provisional-product-list)
+- One store, one shelf per scan, and five target beverage brands. [Day 2 product scope](documentation/requirements.md#provisional-product-list)
 - A YOLO detector for visible items and a Streamlit interface for review and inventory history.
 - SQLite for local development, with PostgreSQL planned for durable hosted storage.
 
@@ -16,4 +16,4 @@ On Windows with Python 3.11 registered in the Python launcher and no existing `.
 
 Day 1 setup is complete. The isolated development environment and the first push to `main` were verified. See the [eight-day roadmap](Reference/AGENTS.md) for the planned work and the [progress log](PROJECT_PROGRESS.md) for the baseline commit and verification details.
 
-Day 2 added dataset validation and automated checks. The candidate dataset audit found gaps in shelf coverage and capture-group separation. A validated shelf split is still needed. [Dataset audit](documentation/data-card.md)
+Day 2 added dataset validation and automated checks. The five-brand audit found that the supplied shelf test scenes repeat in other splits and lack 7UP. An independently captured shelf test is still needed. [Five-brand audit](documentation/data-card.md#five-brand-archive-audit)

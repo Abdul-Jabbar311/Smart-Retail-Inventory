@@ -10,7 +10,7 @@ Use this guide to understand the design. The [official roadmap](Reference/AGENTS
 
 - **Problem.** A shopkeeper has to count products on shelves by hand. Counts can become outdated between checks, and counting the same shelf repeatedly takes time.
 - **Purpose.** Turn a shelf photo into a reviewed count of visible products and show which products need attention.
-- **Objectives.** Detect and count a provisional 5–10 packaged products, let a person correct the counts, and store approved scans. Show stock status, scan history, and a downloadable report. Six products are shortlisted. [Product shortlist](documentation/requirements.md#provisional-product-list)
+- **Objectives.** Detect and count Coca-Cola, Pepsi, Sprite, Fanta, and 7UP, let a person correct the counts, and store approved scans. Show stock status, scan history, and a downloadable report. [Product scope](documentation/requirements.md#provisional-product-list)
 - **Real-world use case.** A shopkeeper photographs a shelf before restocking. The dashboard shows that only two juice bottles are visible, so the shopkeeper can check the shelf and decide what to replenish.
 
 The prototype covers one store and one shelf per scan. A shelf photo captures visible units.
@@ -81,7 +81,7 @@ A **weight file** contains what the model learned during training. The planned m
 - **How.** The validator reports image and box counts by split. It checks readable images, whole-number class IDs, normalized boxes, matching labels, exact duplicates, and group overlap. A matching empty label file marks an image with zero target products. See the [dataset layout and validation command](documentation/data-card.md).
 - **Verification.** The tests use generated images and labels to check valid inputs and deliberately bad data. The GitHub Actions workflow runs the same tests on daily branches, pull requests to `main`, and pushes to `main`.
 - **Training dependencies.** A separate GitHub Actions check installs the CPU training requirements in clean Python 3.11 environments on Windows and Linux. It imports PyTorch, TorchVision, and Ultralytics, checks installed dependencies, and runs a TorchVision bounding-box operation on CPU to check that the compiled libraries work together.
-- **Dataset audit.** The export provided 2,611 images across 20 classes. It mixed rectangles and polygon outlines and repeated scenes across splits. The shortlist review showed isolated products. The final data still needs grouped shelf photos with different item counts. [Verified counts and review](documentation/data-card.md#verified-class-counts)
+- **Dataset audit.** The two beverage exports provided 4,789 paired images. The five-brand shelf review found repeated scenes across splits and missing 7UP in validation and test. Cold Drinks contains augmented packaging photos and no test split. Raw exports remain separate. The final test needs grouped real shelf photos for all five brands. [Verified counts and review](documentation/data-card.md#five-brand-archive-audit)
 
 ## 5. Application Pipeline
 

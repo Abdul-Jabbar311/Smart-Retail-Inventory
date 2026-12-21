@@ -2,7 +2,7 @@
 
 ## Dataset status
 
-RETAIL PRODUCT v5 was audited as a candidate source. The current export cannot support a fair test of shelf counting. The [requirements](requirements.md) list six provisional demo products. A training-ready shelf dataset and verified capture-group splits are pending.
+The Day 2 target is Coca-Cola, Pepsi, Sprite, Fanta, and 7UP. The two drinks exports have been extracted and audited. The available photos leave the independent shelf test blocked. RETAIL PRODUCT v5 remains a possible supplementary source for verified matching packages. [Current product scope](requirements.md#provisional-product-list)
 
 ## Source and export
 
@@ -46,7 +46,7 @@ All 20 IDs are present. The export contains 3,519 valid boxes and 105 additional
 - **Counting coverage.** The six classes appeared in 728 files and had 730 rectangular boxes. Only two images had two boxes for the selected products. This gives little evidence for counting multiple units on a shelf.
 - **Independence.** No identical files or decoded images were detected. Across all classes, 89 stripped filenames appeared in more than one split (55 train/test and 34 train/validation). Visual review showed both filename collisions and recurring scenes. For example, `aqua-1-` shows the same bottle and wood-patterned floor in training and test. Adjacent Supreme Tea frames with different filenames also share a scene across training and validation. The export contains no verified capture-group manifest.
 - **Validator.** The existing script ran with `--class-count 20` using a local audit copy of the folder layout. It reproduced 3,519 boxes and exited with code 1. It reported the missing `groups.csv`, 2,611 missing group assignments, 105 non-rectangular rows, and zero Fanta boxes in test. The export files and the validator were preserved. The local log is `outputs/retail-product-v5-validator.txt`.
-- **Decision.** Keep the export for audit and class selection. Resolve package variants, collect or obtain permission-cleared shelf scenes with groups, and use fresh shelf photos for the final test. No split seed, model training time, or accuracy has been established for the proposed shelf dataset.
+- **Decision.** Keep the export as a potential training supplement for verified package variants. Resolve package variants, collect or obtain permission-cleared shelf scenes with groups, and use fresh shelf photos for the final test. No split seed, model training time, or accuracy has been established for the proposed shelf dataset.
 
 ## Capture and label rules
 
@@ -70,16 +70,67 @@ The validator expects these locations. Nested paths under a split are allowed if
 | labels/train, labels/val, labels/test | Matching YOLO .txt files with the same filename stem. |
 | groups.csv | Two columns named image and group. Use paths relative to images/, such as train/photo.png. |
 
-When a six-class shelf dataset is ready in `dataset/shelf-demo`, run the following from the project root in PowerShell. The command reports image counts and box counts in class-index order.
+When a five-class shelf dataset is ready in `dataset/shelf-demo`, run the following from the project root in PowerShell. The command reports image counts and box counts in class-index order.
 
 ```powershell
-.\.venv\Scripts\python.exe model\validate_dataset.py dataset\shelf-demo --class-count 6
+.\.venv\Scripts\python.exe model\validate_dataset.py dataset\shelf-demo --class-count 5
 ```
 
 The validator checks that every image is readable, every label and group matches an image, every box stays inside the image, and every class appears in each split. It rejects exact file duplicates and capture groups shared across splits. Reviewing near-duplicates is part of assigning the capture groups.
 
-## Public fallback candidates
+## Public dataset comparison
 
-- ShelfWise publishes labeled shelf photos under CC BY 4.0. The documented download is a single 11.4 GB archive. A capture-group field has yet to be confirmed. [ShelfWise dataset card](https://huggingface.co/datasets/shelfwise-by-form/SKUs_on_shelves_PL) [Published files](https://huggingface.co/datasets/shelfwise-by-form/SKUs_on_shelves_PL/tree/main)
-- Bottle on Shelves lists 150 images with three labeled drinks and a CC BY 4.0 license. The capture grouping and usable export have yet to be verified. The API export route requires Roboflow authentication. [Dataset and license](https://universe.roboflow.com/object-usecase/bottle-on-shelves) [API export requirements](https://docs.roboflow.com/reference/fr/platform/rest-api/platform-api-openapi)
-- HoloSelecta provides 295 photos of vending-machine shelves under CC BY 4.0, with boxes tied to exact product identifiers. The authors collected photos at multiple locations, but a per-image machine or session mapping has yet to be verified. Approval to substitute vending-machine shelves and proof of separate capture groups for the chosen products are still needed. [Published dataset](https://data.mendeley.com/datasets/gz39ggf35n/1) [Collection methods](https://cocoa.ethz.ch/downloads/2022/02/2552_1-s2.0-S2352340920311744-main.pdf)
+This table records the publisher figures used to shortlist sources. The [archive audit below](#five-brand-archive-audit) records the measured figures for the two supplied downloads.
+
+| Candidate | Published images and annotation format | Fit for our project |
+|---|---|---|
+| products-shelves-recognition | 1,081 images and 114 classes on the project page. The version lists 755 training, 219 validation, and 107 test images. The export offers YOLOv8 under CC BY 4.0. | Four of 12 public previews showed multi-product shelves. The export audit confirmed the target counts and repeated scenes. [Project and previews](https://universe.roboflow.com/imagerecognition-thisc/products-shelves-recognition) [Version 1](https://universe.roboflow.com/imagerecognition-thisc/products-shelves-recognition/dataset/1) |
+| Cold Drinks | The v1 page lists 3,715 images across 3,576 training, 139 validation, and zero test images. The export offers YOLOv8 under CC BY 4.0. | Lists cans and bottles for all five brands. The supplied archive has 3,708 pairs. It may provide selected package examples for training. [Project and class list](https://universe.roboflow.com/cold-drinks-cftkw/cold-drinks-qki32) [Version 1](https://universe.roboflow.com/cold-drinks-cftkw/cold-drinks-qki32/dataset/1) |
+| Grocery Dataset | 14,137 images in raw v4 and 33,919 in augmented v5. The publisher offers YOLO export and lists CC BY 4.0. | The project-level class list contains all six provisional products. Shelf coverage, the actual export IDs, and independence from RETAIL PRODUCT remain unverified. Check raw v4 first if more package examples are needed. [Class list](https://universe.roboflow.com/new-workspace-wfzw3/grocery-dataset-q9fj2) [Versions and export formats](https://universe.roboflow.com/new-workspace-wfzw3/grocery-dataset-q9fj2/dataset/5) |
+| Shelf-Detection | 1,560 source-project images and 3,792 in v3. The publisher lists 34 box classes and CC BY 4.0. | A reserve for drinks. It has Fanta Orange 500 ml and Sprite 500 ml, plus Coke and Pepsi variants in other sizes. Multipack classes are separate from single units. Exact package match, class balance, and capture groups need verification. [Class list and versions](https://universe.roboflow.com/shelfdetection-zzbmd/shelf-detection-gbpkw) |
+| ShelfWise Poland | About 27,000 store and lab images with COCO SKU boxes. The CC BY 4.0 archive is 11.4 GB. | Strong shelf coverage candidate for a longer project. Local package matches and group metadata are unverified. The archive size and review effort make it a lower priority for the demo. [Dataset card](https://huggingface.co/datasets/shelfwise-by-form/SKUs_on_shelves_PL) [Archive](https://huggingface.co/datasets/shelfwise-by-form/SKUs_on_shelves_PL/tree/main) |
+| SKU-110K | 11,743 dense shelf photos per the Ultralytics release, with a generic product box class and YOLO conversion available. The authors permit academic, non-commercial use. | Useful as a generic shelf benchmark. Product identities for our six-class count would require relabeling. Use the original terms even when obtaining annotations through Kaggle. [Original release and terms](https://github.com/eg4000/SKU110K_CVPR19#dataset) [YOLO dataset card](https://docs.ultralytics.com/datasets/detect/sku-110k/) [Kaggle listing](https://www.kaggle.com/datasets/thedatasith/sku110k-annotations) |
+| Grocery Products / GroZi-3.2k | The researchers collected 680 annotated test photos in different retail stores. | Useful evidence for a separate-source test design. A single annotation can cover a group of identical packages, so its counts would require relabeling one box per visible unit. The exact demo products and reuse terms have not been verified. [Collection and annotation paper](https://vs.inf.ethz.ch/publ/papers/mageorge_products_eccv2014.pdf#page=5) [Public mirror](https://universe.roboflow.com/feup-l3jz5/grozi-3.2k-testing) |
+
+Earlier alternatives have a smaller scope. Bottle on Shelves lists 150 images of three drinks. HoloSelecta contains 295 vending-machine photos and uses exact product identifiers. Substituting a vending-machine scene would require a scope decision and proof of capture groups. [Bottle on Shelves](https://universe.roboflow.com/object-usecase/bottle-on-shelves) [HoloSelecta](https://data.mendeley.com/datasets/gz39ggf35n/1)
+
+## Five-brand archive audit
+
+Both user-supplied YOLOv8 ZIPs passed member-path and ZIP integrity checks. The originals and extracted data remain under the Git-ignored `dataset/` folder. The file counts below are measured from the archives. Each readable image has a matching text label.
+
+| Export | Train | Validation | Test | Total images | Class IDs listed in `data.yaml` |
+|---|---:|---:|---:|---:|---:|
+| Shelf Recognition v1 | 755 | 219 | 107 | 1,081 | 113 |
+| Cold Drinks v1 | 3,569 | 139 | 0 | 3,708 | 27 |
+
+- **Shelf Recognition.** `products-shelves-recognition.v1i.yolov8.zip`, SHA-256 `7d60d72ca7aa7f1ba9afa332f3c204da79b05e08a620d832b7a8e2eed594c127`, extracted to `dataset/products-shelves-recognition-v1-export/`. The supplied class map contains one fewer name than the project page. The export metadata lists CC BY 4.0. [Source](https://universe.roboflow.com/imagerecognition-thisc/products-shelves-recognition/dataset/1)
+- **Cold Drinks.** `cold drinks.v1i.yolov8.zip`, SHA-256 `fb927413f73bbbd2ab9eede0d91e289fc9bbc4eb365149a49df783f5cd56fe72`, extracted to `dataset/cold-drinks-v1-export/`. The archive has seven fewer training pairs than the version page lists. Its embedded URL uses the `cold-drinks-o5iud` workspace slug and identifies the same `cold-drinks-qki32` project and version 1. The export metadata lists CC BY 4.0. [Source](https://universe.roboflow.com/cold-drinks-cftkw/cold-drinks-qki32/dataset/1)
+
+### Five-brand counts
+
+The image columns count photos with at least one rectangle for that brand. Each image can contain multiple boxes and multiple brands. The Cold Drinks counts group the named can and bottle classes by brand for audit purposes. They include Cola variants labeled `coke` and `coca cola`. This grouping does not establish that the package variants suit the demo.
+
+| Brand | Shelf source ID | Shelf train / val / test images | Shelf total boxes | Cold source IDs | Cold train / val / test images | Cold total boxes |
+|---|---:|---:|---:|---|---:|---:|
+| Coca-Cola | 28 | 13 / 5 / 1 | 373 | 6, 7, 8, 9 | 816 / 27 / 0 | 1,980 |
+| Pepsi | 82 | 1 / 1 / 2 | 22 | 19, 20 | 790 / 15 / 0 | 1,690 |
+| Sprite | 102 | 9 / 4 / 2 | 84 | 23, 24 | 694 / 23 / 0 | 1,717 |
+| Fanta | 44 | 17 / 9 / 2 | 363 | 10, 11 | 778 / 19 / 0 | 1,792 |
+| 7UP | 1 | 2 / 0 / 0 | 5 | 0, 1 | 561 / 15 / 0 | 1,687 |
+
+Shelf Recognition has 847 target boxes across 36 images with rectangles and 25 additional target polygon rows, for 37 target images when polygons are included. Cold Drinks has 8,866 target boxes across 2,763 images. The structural scan checked class IDs, normalized coordinates, positive areas, paired files and image readability. It found 9,800 rectangles and 1,072 polygon rows in all classes of Shelf Recognition, and 13,538 rectangles in Cold Drinks. Correct geometry alone does not establish label accuracy.
+
+### Shelf coverage, duplicates, and decision
+
+- **Shelf Recognition.** Reviewed all 37 target-labeled images with overlays. The source contains real displays with multiple units, along with repeated edits, some stock watermarks, and cases where two versions of the same scene label different numbers of boxes. Each of the three target-labeled test images belongs to a visually recurring scene also represented in the training or validation data. The distinct repeats include a green-bottle display and a shelf beside a Hodna display. The test and validation splits both lack 7UP. The audit found only one training image with Pepsi rectangles.
+- **Cold Drinks.** Reviewed four samples per source class for the 12 IDs under consideration, preferring validation examples where available. These include catalog photos and staged groups, variant packaging, and training mosaics with large cutout blocks. The export has zero test images. After removing the Roboflow suffix, 87 filenames appear in both training and validation. These names flag possible overlap and may also refer to different photos. There is no verified capture-group manifest.
+- **Deduplication.** Across both archives, no files matched by SHA-256 and no decoded images matched exactly. The filename scan also flagged 17 names spanning Shelf Recognition splits. The visual comparison confirmed repeated scenes there. Perceptual hash comparisons across datasets produced matches of unrelated bottle shapes in the review sample. No pair with a shared target label met the scanned distance threshold of three bits. This screen cannot establish independence under edits or crops.
+- **Audit-only preparation.** Reindexed the 37 shelf review images to the five project classes in `outputs/day2-five-brand-shelf-review/`. Kept the source split to reproduce its problems. Added eight groups for recurring images, leaving eight images unassigned where the grouping evidence was insufficient. The existing validator with `--class-count 5` exited 1 and reported 45 findings, including 10 group-overlap findings, 25 polygon rows, eight images with unverified groups, and 7UP missing in two splits. The log is `outputs/day2-five-brand-validator.txt`.
+- **Decision.** Keep the two exports separate. Shelf Recognition is the likely source of reusable real training examples once boxes, image provenance, and exact package variants are corrected. Cold Drinks can supply curated training examples if package matches are verified. The current archives leave no verified independent five-class shelf test, so no final split or training configuration was created.
+
+## Recommended data plan
+
+1. **Collect shelves for the five approved brands.** Give priority to permission-cleared local shelves with the exact packages selected for the demo. Include Pepsi and 7UP in multiple independent scenes and across all splits. [Pakistan soft-drink listings](https://www.carrefour.pk/mafpak/en/c/FPAK1550000)
+2. **Reserve an independent shelf test at collection time.** Record a group for every real photo. Keep the same shelf arrangement, session, adjacent frames and edits together. Prefer a separate store for test, with every selected class, multiple visible units, and some zero-count examples. If access is limited to one store, reserve a different physical shelf captured in separate sessions and report the single-store limitation. Check exact and near-duplicates across sources. Validate class coverage in each split and keep test images out of development and tuning. The approximate 70/15/15 proportions come after group separation and coverage.
+3. **Use a real-shelf baseline before adding supplements.** Isolated product photos may help the model learn packaging. Use matched rectangles and exclude recurring source images, incorrect variants, and heavy transformations. Use supplements in training only, and use real shelf validation to compare per-class recall and count error against the real-only baseline.
+4. **Treat synthetic shelves as optional.** If real training images lack repeats or partial occlusion, place checked cutouts on permission-cleared training backgrounds, using realistic scale, positions, and overlap. Generate one label per visible unit and review the result. Keep test shelves and their backgrounds separate. For the eight-day plan, prioritize real photos and the validator before building a synthetic pipeline. [Shelf image synthesis study](https://doi.org/10.24132/CSRN.3301.11)
