@@ -3,7 +3,7 @@
 | Day | Outcome | Status | Evidence / issue / PR | Next action |
 |---|---|---|---|---|
 | 1 | Independent workspace and GitHub | Complete | Isolated workspace and first push to `main` verified. | Continue on Day 2. |
-| 2 | Data and splits | Blocked | Validator and 13 synthetic checks passed. Real split validation requires shelf images and capture groups. | Obtain a permission-cleared dataset with capture groups. |
+| 2 | Data and splits | Blocked | Validator, 13 synthetic tests, and Windows and Linux dependency checks passed. Real split validation is pending. | Confirm a permission-cleared shelf dataset with capture groups. |
 | 3 | Trained detector | Pending | — | Verify dataset. |
 | 4 | Inventory service | Pending | — | Test snapshots. |
 | 5 | Dashboard | Pending | — | Check the review workflow. |
@@ -29,7 +29,8 @@
 ## Day 2 handoff
 
 - **Branch and baseline.** Day 2 was authorized. The work is on `day-02/data`, created from verified `main` at `45514bdc616c1577c88d8656ed6b25a42b8be671`.
-- **Changed paths.** Preserved the root `AGENTS.md` documentation edits and maintained `PROJECT_PIPELINE.md`. Added the requirements and data card under `documentation/`, `model/validate_dataset.py`, `tests/test_validate_dataset.py`, separate development and training requirement lists, and `.github/workflows/checks.yml`.
-- **Local evidence.** On Python 3.11, the development dependencies installed and `pip check` reported no broken requirements. `python -m pytest -q` passed 13 tests, including deliberately invalid labels and a capture group crossing two splits. The training list resolved in a pip dry run. A training environment install and import test are pending.
-- **Data and scope.** The validator reported zero real images and boxes in each split and a missing capture-group manifest. The three product slots are provisional. The official rubric, deadline, image rights, final products, target thresholds, and deployment access still need confirmation. [Requirements](documentation/requirements.md) [Data card](documentation/data-card.md)
-- **Hosted checks.** GitHub Actions passed dependency installation, `pip check`, and the synthetic tests on commit `b8189dc32f0eac6307551cb9df7a8ca271853e86`. GitHub CLI and a GitHub connector were unavailable for opening the daily issue and draft pull request. [Successful Day 2 run](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/actions/runs/50817279852)
+- **Changed paths.** Preserved the root `AGENTS.md` documentation edits and maintained `PROJECT_PIPELINE.md`. Added the requirements and data card under `documentation/`, `model/validate_dataset.py`, `tests/test_validate_dataset.py`, separate development and training requirement lists, and GitHub Actions workflows for synthetic tests and training dependencies.
+- **Local evidence.** On Python 3.11, the development dependencies installed and `pip check` reported no broken requirements. `python -m pytest -q` passed 13 tests, including deliberately invalid labels and a capture group crossing two splits. The training list resolved in a pip dry run.
+- **Training environment verification.** On commit `2d21b64bab750aebaab88a929abf692ef1522f5f`, clean Windows and Ubuntu Python 3.11 environments installed the pinned CPU packages and passed `pip check`, the PyTorch, TorchVision, and Ultralytics imports, and a CPU bounding-box operation. [Passing training-dependency run](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/actions/runs/50822345784)
+- **Data and scope.** The latest validator run reported zero real images and boxes in each split and a missing capture-group manifest. The product slots are provisional. The official rubric, deadline, image rights, final products, target thresholds, and deployment access still need confirmation. HoloSelecta is a documented fallback candidate, pending approval for vending-machine shelves and verification of capture groups. [Requirements](documentation/requirements.md) [Data card](documentation/data-card.md)
+- **Hosted checks.** GitHub Actions passed dependency installation, `pip check`, and the synthetic tests. The daily issue and draft pull request still need an authenticated GitHub writing connection. [Successful Day 2 run](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/actions/runs/50817586196)
