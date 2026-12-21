@@ -2,7 +2,7 @@
 
 ## Dataset status
 
-The Day 2 target is Coca-Cola, Pepsi, Sprite, Fanta, and 7UP. The expanded pool contains additional reviewed package photos, synthetic training shelves, and six licensed real shelf evaluation photos. Local shelf groups are still needed for all five validation classes and for a representative final test. [Current product scope](requirements.md#provisional-product-list)
+The active Day 2 dataset is `dataset/online-five-brand/`. It has 71 images prepared from permission-cleared online sources or training-only synthetic compositions. Every split includes Coca-Cola, Pepsi, Sprite, Fanta, and 7UP. The real shelf validation and test sets pass the validator. [Verified split and sources](#verified-online-only-split) [Product scope](requirements.md#provisional-product-list)
 
 ## Source and export
 
@@ -70,10 +70,10 @@ The validator expects these locations. Nested paths under a split are allowed if
 | labels/train, labels/val, labels/test | Matching YOLO .txt files with the same filename stem. |
 | groups.csv | Two columns named image and group. Use paths relative to images/, such as train/photo.png. |
 
-Run the following from the project root in PowerShell to check the expanded five-brand hybrid layout. The command reports image counts and box counts in class-index order.
+Run the following from the project root in PowerShell to check the active five-brand dataset. The command reports image counts and box counts in class-index order.
 
 ```powershell
-.\.venv\Scripts\python.exe model\validate_dataset.py dataset\hybrid-five-brand-expanded --class-count 5
+.\.venv\Scripts\python.exe model\validate_dataset.py dataset\online-five-brand --class-count 5
 ```
 
 The validator checks that every image is readable, every label and group matches an image, every box stays inside the image, and every class appears in each split. It rejects exact file duplicates and capture groups shared across splits. Reviewing near-duplicates is part of assigning the capture groups.
@@ -161,33 +161,58 @@ The 19-image pool was a small first pass. Only 37 of the 1,081 Shelf Recognition
 | Test | Woolworths shelf crop with three 7UP bottles | SMC at English Wikipedia, author-dedicated public domain. [Wikimedia Commons source](https://commons.wikimedia.org/wiki/File:Soft_drink_shelf.JPG) |
 | Test | Walmart shelf crop with Jarritos, none of the five targets | Rusty Clark, CC BY 2.0. [Flickr source](https://www.flickr.com/photos/rusty_clark/27346926391) |
 
-The builder records the source photos, original hashes, split, crops, license or dedication, and box positions in `dataset/hybrid-five-brand-expanded/provenance.json`. No evaluation image or associated source asset enters the training pool. Some public test images are shelf crops and show packaging outside Pakistan. Report them as an external check alongside the local test results.
+The earlier builder recorded source photos, original hashes, splits, crops, licenses, and box positions in `dataset/hybrid-five-brand-expanded/provenance.json`. These six real shelf scenes also remain in the verified online-only split below.
 
-| Split | Current images | Coca-Cola boxes | Pepsi boxes | Sprite boxes | Fanta boxes | 7UP boxes |
+| Split | Images in earlier version | Coca-Cola boxes | Pepsi boxes | Sprite boxes | Fanta boxes | 7UP boxes |
 |---|---:|---:|---:|---:|---:|---:|
 | Training | 56 | 31 | 31 | 32 | 33 | 28 |
 | Validation | 1 | 0 | 0 | 0 | 0 | 0 |
 | Test | 5 | 3 | 6 | 4 | 0 | 3 |
 
-The validator exited 1 with exactly two coverage findings. Validation contains only a negative shelf, and the test has no confirmed Fanta example. There were no image, box, duplicate, or group-overlap errors in this run. The local log is `outputs/day2-expanded-hybrid-validator.txt`. Training remains pending.
+This earlier version exited 1 with two coverage findings. Validation contained one negative shelf and test had zero Fanta boxes. The local log is `outputs/day2-expanded-hybrid-validator.txt`. The verified split below resolves those findings.
 
-## Minimum mobile photo plan
+## Verified online-only split
 
-Capture **32 new real shelf photos across seven capture groups**. This is the updated pilot recommendation after the online review, down from the original 61-photo plan. It preserves real local examples of all five brands in both evaluation splits. The wider 150–300-image roadmap estimate and grading targets remain separate.
+The active dataset uses the existing 56-image training pool and adds 9 manually annotated crops from 7 separately sourced shelf scenes to the six previously verified holdout scenes. All validation and test images show genuine retail shelves or coolers. The earlier 61-photo and 32-photo capture plans are retired.
 
-| Split | New groups | Photos with all five brands | Photos with one brand absent | Photos with none | Total new photos |
-|---|---:|---:|---:|---:|---:|
-| Training | 3 | 5 | 5 | 2 | 12 |
-| Validation | 2 | 5 | 5 | 1 | 11 |
-| Test | 2 | 2 | 5 | 2 | 9 |
-| **Total** | **7** | **12** | **15** | **5** | **32** |
+| Split | Images | Independent groups | Boxes | Share of images |
+|---|---:|---:|---:|---:|
+| Training | 56 | 45 | 155 | 79% |
+| Validation | 7 | 5 | 18 | 10% |
+| Test | 8 | 8 | 25 | 11% |
+| **Total** | **71** | **58** | **198** | **100%** |
 
-For the five partial scenes in each split, leave out a different brand each time. This gives each brand **24 new positive photos**, with nine in training, nine in validation, and six in the local test. With the expanded pool, the planned totals are 68 training, 12 validation, and 14 test images. The test includes nine local photos and five external checks. Check class coverage and group separation before reporting scores. Retake blurry photos or photos with mismatched packages.
+Grouping follows the original shelf scenes. The two crops from Pellworm stay in the same validation group, as do the two crops from Wilfredor's photo. The split was assigned by scene and class coverage, with no random reassignment. Keeping independent scenes intact and retaining the reviewed training images took priority over the approximate 70/15/15 split. The synthetic training set uses seed 742.
 
-### Mobile photography and labeling guide
+| ID | Brand | Training images / boxes | Validation images / boxes | Test images / boxes |
+|---:|---|---:|---:|---:|
+| 0 | Coca-Cola | 18 / 31 | 2 / 7 | 1 / 3 |
+| 1 | Pepsi | 18 / 31 | 2 / 4 | 2 / 9 |
+| 2 | Sprite | 19 / 32 | 1 / 2 | 1 / 4 |
+| 3 | Fanta | 20 / 33 | 2 / 4 | 2 / 6 |
+| 4 | 7UP | 18 / 28 | 1 / 1 | 1 / 3 |
 
-1. Get permission to photograph each shelf and choose one locally available pack per brand for the live demo. Avoid faces and private information in frame. Use the same product definitions across all groups. [Pakistan soft-drink listings](https://www.carrefour.pk/mafpak/en/c/FPAK1550000)
-2. Keep each shelf and its nearby shots in one group. Use different physical shelves for training, validation, and test. Ideally reserve a separate store for test. With one store, use separate physical shelves and sessions and record the single-store limitation. Keep copies, crops, and repeated views in the source group. Reserve the test groups before taking development photos.
-3. Follow the full, partial, or none instruction on each line of `shot-list-online-first.csv`. Vary the visible count from one to four for present brands and leave a zero for the named missing brand. Mix Pepsi with Coca-Cola and 7UP with Sprite. Include a few recognizable partly hidden units. Use unrelated stock or empty shelves for negative photos.
-4. Use the rear phone camera at 1×. Photograph the shelf straight on and from modest left and right angles. Use normal shop lighting, tap to focus, and move slightly if the packaging or fridge glass reflects light. Retake images with blurred or unreadable packs. Save the original JPEGs.
-5. Put originals in the seven groups listed in `dataset/shelf-capture-inbox/capture-plan-online-first.csv`. Fill the `location`, `capture_date`, and `permission` fields using local identifiers. Record each filename in `shot-list-online-first.csv`. The 61-photo checklist is retained for reference. The labels can be prepared after receiving the originals. A photo gets one box per identifiable visible unit, and a checked negative gets an empty label. Class order is `0` Coca-Cola, `1` Pepsi, `2` Sprite, `3` Fanta, `4` 7UP.
+An image counts once for each brand it shows. A box counts one identifiable visible product. For example, one shelf photo with six Pepsi bottles counts as one Pepsi image and six Pepsi boxes. Mixed-brand crops and shelves with missing brands let us test whether a model counts what is present. One real shelf image in each held-out split contains none of the five brands and has an empty label file.
+
+### Added shelf sources and licenses
+
+The evaluation crops retain the license of their original photo, including the share-alike terms where applicable. Any redistribution must credit the source and describe the crop. The earlier six sources are credited in the [online-first expansion](#online-first-expansion).
+
+| Split | Capture group and labeled products | Credit and original source |
+|---|---|---|
+| Validation | Pellworm supermarket, two Fanta bottles and one 7UP bottle in two crops | Anselm Schüler, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). [Soda bottle shelf](https://commons.wikimedia.org/wiki/File:Soda_bottle_shelf.jpg) |
+| Validation | Soft drink display, two Fanta, one Pepsi, two Sprite, and two Coca-Cola in two crops | Wilfredor, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). [Soft drink shelf 2](https://commons.wikimedia.org/wiki/File:Soft_drink_shelf_2.jpg) |
+| Validation | Spar refrigerator, three Pepsi cans | Wolfmann, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). [Spar supermarket photo](https://commons.wikimedia.org/wiki/File:Glass_door_freezer_display_cabinets_refrigerator_chiller_showcase_for_soft_drinks_%28Coca_Cola,_Red_Bull,_Pepsi,_etc.%29_in_Spar_Supermarket_in_Tj%C3%B8me,_Norway_2017-12-05.jpg) |
+| Validation | Soda aisle, five Coca-Cola bottles | mroach, [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/). [The soda aisle](https://www.flickr.com/photos/73569497@N00/5196752602) |
+| Test | Cooler, three Fanta bottles | Bjørn Erik Pedersen (Bep), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). [Coca Cola og Fanta i en kjøledisk](https://commons.wikimedia.org/w/index.php?curid=49691290) |
+| Test | Supermarket cooler, three Fanta cans | Timothy Boyd (dyobmit), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). [Softdrinks in supermarket](https://commons.wikimedia.org/wiki/File:Softdrinks_in_supermarket.jpg) |
+| Test | Soda display, three Pepsi bottles | Marlith, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). [Sodas.JPG](https://commons.wikimedia.org/wiki/File:Sodas.JPG) |
+
+The search covered Roboflow, Kaggle, Hugging Face, Wikimedia Commons, Flickr, and Openverse. A review of 13 RF100 Soda Bottles examples found an overhead cooler setup. That dataset covers Coca-Cola, Fanta, and Sprite. SKU-110K uses a generic product box and provides no brand IDs. Neither source was added to the held-out splits. [RF100 on Roboflow](https://universe.roboflow.com/roboflow-100/soda-bottles) [Hugging Face mirror](https://huggingface.co/datasets/LibreYOLO/soda-bottles) [SKU-110K on Kaggle](https://www.kaggle.com/datasets/thedatasith/sku110k-annotations)
+
+### Verification and limits
+
+- **Labels.** Reviewed one rectangle per identifiable visible unit, including partially hidden products with readable packaging. Excluded product pictures on signs and bottles with ambiguous or hidden identities. The validator passed with no format or coverage errors. The local box overlays are saved in `outputs/online-only-evaluation-overlays.jpg`.
+- **Independence.** Found no exact file or decoded-pixel duplicates across the 71 prepared images and no group shared between splits. A 64-bit difference-hash screen compared new evaluation sources and crops against the original beverage exports and earlier holdouts. No potential near matches were flagged at a distance of three bits or fewer across those comparisons. Different crops from the same original belong to one group.
+- **Local evidence.** `dataset/online-five-brand/data.yaml` declares the class order and image locations. The adjacent `groups.csv` and `provenance.json` record the group, source, license, changes, and source hash for each evaluated image. The local builder is `outputs/build_day2_online_dataset.py`. The validator output is in `outputs/day2-online-final-validator.txt`. Git excludes `dataset/` and `outputs/`.
+- **Limits.** The training set has four real shelf crops, 40 isolated product images, and 12 synthetic compositions. The test covers eight independently sourced scenes, several of which are close crops or show older packaging. Sprite and 7UP each have only one positive group per held-out split. This is a small university pilot. Reliability on full aisles, current Pakistan packaging, and the university's grading targets remain unverified. Set the test aside until the model and settings are frozen.

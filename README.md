@@ -16,4 +16,4 @@ On Windows with Python 3.11 registered in the Python launcher and no existing `.
 
 Day 1 setup is complete. The isolated development environment and the first push to `main` were verified. See the [eight-day roadmap](Reference/AGENTS.md) for the planned work and the [progress log](PROJECT_PROGRESS.md) for the baseline commit and verification details.
 
-Day 2 added dataset validation and automated checks. The five-brand audit found that the supplied shelf test scenes repeat in other splits and lack 7UP. An independently captured shelf test is still needed. [Five-brand audit](documentation/data-card.md#five-brand-archive-audit)
+Day 2 prepared and verified an online-only dataset for Coca-Cola, Pepsi, Sprite, Fanta, and 7UP. It contains 56 training images, 7 real shelf validation images, and 8 real shelf test images. Photos and labels stay outside Git. The dataset is a small prototype and model training is pending. [Dataset counts and sources](documentation/data-card.md#verified-online-only-split)

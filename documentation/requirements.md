@@ -6,7 +6,7 @@ Build a university demo for one store and one shelf per photo. The shopkeeper re
 
 ## Provisional product list
 
-The Day 2 dataset target is five beverage brands. Their class order was used in the audited five-brand projection. Confirm the exact retail packages for the live demo and keep that package convention consistent when accepting training and test photos. The university rubric is pending.
+The Day 2 dataset target is five beverage brands and uses online images only. Keep the same class order for training, testing, and the demo. Choose demo photos from permission-cleared online sources and credit their creators. The university rubric is pending.
 
 | Project class index | Shelf Recognition source ID | Stable product ID | Display name |
 |---:|---:|---|---|
@@ -26,13 +26,14 @@ Use a reorder threshold of 3 units for the demo example. Approved count 0 means 
 |---|---|
 | University rubric and deadline | Confirm from the official assignment materials. |
 | Training compute | CPU package compatibility passed on Windows and Linux. Training time and GPU or hosted access are unverified. |
-| Product availability and image rights | Confirm the packages in hand match the pictured variants. Confirm permission for new shelf photos. Use only permission-cleared imagery and exclude faces and private information. |
+| Product availability and image rights | Use permission-cleared online images and record their licenses. Exclude faces and private information. Matching Pakistan shelf packaging is an untested assumption. |
 | Deployment audience and hosting | Confirm who can access the demo, who can save shared inventory, and which hosting accounts are available. Streamlit Community Cloud is the planned host. |
 | Model distribution | Confirm the license of the selected pretrained weights and how the resulting weights may be distributed before publishing a model. |
 
 ## Acceptance checks
 
 - **Day 2 data.** Keep capture groups together. Every product must have labels in each split. Record image and box counts, provenance, class order, and exclusions in the [data card](data-card.md).
+- **Day 2 evaluation sources.** Use genuine shelf photos for validation and test. Keep isolated product photos and synthetic compositions in training. Assign all crops from the same source scene to the same split.
 - **Day 2 testing.** A deliberately invalid synthetic label must fail validation. GitHub Actions must install the development dependencies and run the synthetic checks from a clean checkout.
 - **Demo behavior.** A new approved scan replaces the visible counts for that shelf and preserves the old scan in history. A repeated confirmation creates one scan record, and a failed prediction leaves inventory as it was.
 - **Day 6 evaluation.** Measure detection, count accuracy, and CPU latency on the agreed held-out data. Confirm numeric targets after reviewing the rubric and available hardware.
