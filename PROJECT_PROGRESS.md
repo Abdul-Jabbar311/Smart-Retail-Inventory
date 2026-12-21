@@ -2,8 +2,8 @@
 
 | Day | Outcome | Status | Evidence / issue / PR | Next action |
 |---|---|---|---|---|
-| 1 | Independent workspace and GitHub | Complete | Isolated workspace and first push to `main` verified. | Await approval to begin Day 2. |
-| 2 | Data and splits | Pending | — | Confirm scope. |
+| 1 | Independent workspace and GitHub | Complete | Isolated workspace and first push to `main` verified. | Continue on Day 2. |
+| 2 | Data and splits | Blocked | Validator and 13 synthetic checks passed. Real split validation requires shelf images and capture groups. | Obtain a permission-cleared dataset with capture groups. |
 | 3 | Trained detector | Pending | — | Verify dataset. |
 | 4 | Inventory service | Pending | — | Test snapshots. |
 | 5 | Dashboard | Pending | — | Check the review workflow. |
@@ -25,3 +25,11 @@
 - **Branch and verified baseline.** GitHub’s default branch is `main`. Immediately after the first push, local `HEAD`, the local `origin/main` tracking ref, and GitHub’s `main` all resolved to `0b17603fe8368199f1dabd327c0533bfcc92b984`. The working tree was clean when the baseline was verified. [Initial commit](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/commit/0b17603fe8368199f1dabd327c0533bfcc92b984)
 - **Published files.** GitHub’s tree matched the 12 reviewed paths. It contains `.gitignore`, `AGENTS.md`, `Reference/AGENTS.md`, `README.md`, `requirements.txt`, this log, and six folder placeholders.
 - **Completion update.** This follow-up updates `README.md` and `PROJECT_PROGRESS.md` with the evidence from the initial push.
+
+## Day 2 handoff
+
+- **Branch and baseline.** Day 2 was authorized. The work is on `day-02/data`, created from verified `main` at `45514bdc616c1577c88d8656ed6b25a42b8be671`.
+- **Changed paths.** Preserved the root `AGENTS.md` documentation edits and maintained `PROJECT_PIPELINE.md`. Added the requirements and data card under `documentation/`, `model/validate_dataset.py`, `tests/test_validate_dataset.py`, separate development and training requirement lists, and `.github/workflows/checks.yml`.
+- **Local evidence.** On Python 3.11, the development dependencies installed and `pip check` reported no broken requirements. `python -m pytest -q` passed 13 tests, including deliberately invalid labels and a capture group crossing two splits. The training list resolved in a pip dry run. A training environment install and import test are pending.
+- **Data and scope.** The validator reported zero real images and boxes in each split and a missing capture-group manifest. The three product slots are provisional. The official rubric, deadline, image rights, final products, target thresholds, and deployment access still need confirmation. [Requirements](documentation/requirements.md) [Data card](documentation/data-card.md)
+- **Hosted checks.** The workflow runs the synthetic tests. GitHub CLI and a GitHub connector were unavailable for opening the daily issue and draft pull request. [Day 2 Actions runs](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/actions?query=branch%3Aday-02%2Fdata)
