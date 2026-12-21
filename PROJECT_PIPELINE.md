@@ -1,8 +1,8 @@
 # Smart Retail Inventory Project Pipeline
 
-**Completed.** Day 1 established the isolated Python 3.11 workspace, starter folders, and verified GitHub baseline.
+**Completed.** Day 1 established the isolated Python 3.11 workspace, starter folders, and verified GitHub baseline. Day 2 added dataset validation, dependency checks, and an audit of the RETAIL PRODUCT v5 export.
 
-**Planned.** The dataset, trained model, application, evaluation, and live deployment are described below as a design. The shelf example uses illustrative counts.
+**Planned.** The verified shelf splits, trained model, application, evaluation, and live deployment are described below as a design. The shelf example uses illustrative counts.
 
 Use this guide to understand the design. The [official roadmap](Reference/AGENTS.md) defines the approved scope and checkpoints. The [progress log](PROJECT_PROGRESS.md) tracks development status and verification evidence.
 
@@ -10,7 +10,7 @@ Use this guide to understand the design. The [official roadmap](Reference/AGENTS
 
 - **Problem.** A shopkeeper has to count products on shelves by hand. Counts can become outdated between checks, and counting the same shelf repeatedly takes time.
 - **Purpose.** Turn a shelf photo into a reviewed count of visible products and show which products need attention.
-- **Objectives.** Detect three visually distinct packaged products, count each class, let a person correct the counts, and store approved scans. Show stock status, scan history, and a downloadable report.
+- **Objectives.** Detect and count a provisional 5–10 packaged products, let a person correct the counts, and store approved scans. Show stock status, scan history, and a downloadable report. Six products are shortlisted. [Product shortlist](documentation/requirements.md#provisional-product-list)
 - **Real-world use case.** A shopkeeper photographs a shelf before restocking. The dashboard shows that only two juice bottles are visible, so the shopkeeper can check the shelf and decide what to replenish.
 
 The prototype covers one store and one shelf per scan. A shelf photo captures visible units.
@@ -63,7 +63,7 @@ The exact package versions, annotation tool, YOLO variant, and hosting settings 
 
 | Step | What and why | How it is planned |
 |---|---|---|
-| Dataset collection | Collect examples that resemble the real shelf. Variety helps the model handle new photos. | Confirm three distinct products and image rights. Photograph different counts, angles, lighting, backgrounds, and glare. Include empty shelves and unrelated products. The roadmap’s 150–300 images is a planning estimate. Record the actual total. |
+| Dataset collection | Collect examples that resemble the real shelf. Variety helps the model handle new photos. | Confirm exact demo packages and image rights. Photograph different counts, angles, lighting, backgrounds, and glare in independent sessions. Include empty shelves and unrelated products. The roadmap’s 150–300 images is a planning estimate. Record the actual total. |
 | Image annotation | Tell the model where each product is and which class it belongs to. | Give each product a stable ID, display name, and class index. Draw one rectangle around each identifiable visible unit. Document how partial visibility is labeled and which images intentionally have zero product boxes. |
 | Data preprocessing | Prepare images and labels consistently so training reads valid inputs. | Check image readability, class IDs, box coordinates, duplicates, and missing labels. Validate box coordinates expressed as fractions of image size. Keep boxes aligned during resizing and record the preprocessing used for training and inference. |
 | Data augmentation | Create realistic variations of training images to help the model handle changes in the shop. | During training, evaluate small changes such as brightness or scale. Preserve product identity and move boxes with any geometric change. Apply augmentation only to training images and record what was used. |
@@ -81,6 +81,7 @@ A **weight file** contains what the model learned during training. The planned m
 - **How.** The validator reports image and box counts by split. It checks readable images, whole-number class IDs, normalized boxes, matching labels, exact duplicates, and group overlap. A matching empty label file marks an image with zero target products. See the [dataset layout and validation command](documentation/data-card.md).
 - **Verification.** The tests use generated images and labels to check valid inputs and deliberately bad data. The GitHub Actions workflow runs the same tests on daily branches, pull requests to `main`, and pushes to `main`.
 - **Training dependencies.** A separate GitHub Actions check installs the CPU training requirements in clean Python 3.11 environments on Windows and Linux. It imports PyTorch, TorchVision, and Ultralytics, checks installed dependencies, and runs a TorchVision bounding-box operation on CPU to check that the compiled libraries work together.
+- **Dataset audit.** The export provided 2,611 images across 20 classes. It mixed rectangles and polygon outlines and repeated scenes across splits. The shortlist review showed isolated products. The final data still needs grouped shelf photos with different item counts. [Verified counts and review](documentation/data-card.md#verified-class-counts)
 
 ## 5. Application Pipeline
 
@@ -137,22 +138,22 @@ flowchart LR
 
 ## 7. Project Folder Structure
 
-The eight project folders were created on Day 1. The tracked folders contain placeholders for the planned work.
+The eight project folders were created on Day 1. Day 2 added the dataset validator, tests, and supporting documents.
 
 | Folder or file | Purpose |
 |---|---|
 | `app/` | Python services for image validation, inference, inventory rules, and database access. |
 | `frontend/` | Streamlit entry point and dashboard components. |
-| `model/` | Planned `train.py`, `evaluate.py`, class mapping, and model manifest. Weight files are stored outside Git. |
+| `model/` | Contains `validate_dataset.py`. Planned model files include `train.py`, `evaluate.py`, the class mapping, and the model manifest. Weight files are stored outside Git. |
 | `dataset/` | Local photos, labels, and data splits. Git ignores this folder. |
 | `notebooks/` | Optional exploration and training notes. Clear generated outputs before sharing a notebook. |
 | `outputs/` | Local predictions, temporary reports, and exports. Git ignores this folder. |
-| `tests/` | Planned tests for services, database behavior, and the app’s basic workflow. |
-| `documentation/` | Planned requirements, data card, evaluation, deployment guide, and viva material. |
-| `.github/workflows/` | Planned GitHub Actions definitions for automatic checks. |
+| `tests/` | Contains synthetic dataset tests. Planned tests cover services, database behavior, and the app workflow. |
+| `documentation/` | Contains requirements and the data card. Planned documents cover evaluation, deployment, and the viva. |
+| `.github/workflows/` | GitHub Actions definitions for synthetic tests and CPU training-dependency checks. |
 | `.python/`, `.venv/`, and `.vscode/` | Local portable interpreter, isolated package environment, and workspace editor settings. Git ignores these paths. |
 | `.gitignore` | Rules that exclude local tools, private data, secrets, model weights, and generated files. |
-| `README.md` and `requirements.txt` | Project entry point and a file for tested runtime dependencies. Training and development dependencies will have separate lists. |
+| `README.md` and `requirements*.txt` | Project entry point and separate dependency lists for runtime, development, and model training. |
 | `AGENTS.md` and `Reference/AGENTS.md` | Workspace instructions and the official eight-day plan. |
 | `PROJECT_PIPELINE.md` | The design and learning reference for understanding how the project works. |
 | `PROJECT_PROGRESS.md` | Development status, checkpoints, and verification evidence. |
@@ -219,7 +220,7 @@ These numbers illustrate the workflow.
 |---|---|
 | Photos show visible stock. Items behind the front row and stock in the backroom require another source. | Offer guided photo capture and explore an approved multi-view workflow with a way to prevent double counts. |
 | Glare, crowding, and partial visibility can hide products or confuse boxes. | Collect more permission-cleared photos of difficult cases and evaluate changes on unseen images. Keep human review for uncertain counts. |
-| The first detector knows only the selected products, and each scan belongs to one shelf. | Expand to five visually distinct products only after the three-product workflow works. Update the class list, annotations, and tests for each new product. |
+| The first detector will support the selected products, and each scan belongs to one shelf. | Extend coverage after collecting and checking independent examples of additional products. Update the class list, annotations, and tests for each addition. |
 | CPU speed and hosting limits affect how quickly the app can serve results. | Measure latency in the deployment rehearsal and evaluate a smaller validated model or CPU runtime if needed. |
 
 Live CCTV, point-of-sale integration, automatic purchasing, forecasting, multi-store support, and mobile apps are outside the eight-day scope.
