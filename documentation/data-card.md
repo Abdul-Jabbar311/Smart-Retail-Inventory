@@ -2,7 +2,7 @@
 
 ## Dataset status
 
-The Day 2 target is Coca-Cola, Pepsi, Sprite, Fanta, and 7UP. A cleaned hybrid training pool is prepared from the two drinks exports. The independent shelf validation and test datasets are awaiting new photos. [Current product scope](requirements.md#provisional-product-list)
+The Day 2 target is Coca-Cola, Pepsi, Sprite, Fanta, and 7UP. The expanded pool contains additional reviewed package photos, synthetic training shelves, and six licensed real shelf evaluation photos. Local shelf groups are still needed for all five validation classes and for a representative final test. [Current product scope](requirements.md#provisional-product-list)
 
 ## Source and export
 
@@ -70,10 +70,10 @@ The validator expects these locations. Nested paths under a split are allowed if
 | labels/train, labels/val, labels/test | Matching YOLO .txt files with the same filename stem. |
 | groups.csv | Two columns named image and group. Use paths relative to images/, such as train/photo.png. |
 
-Run the following from the project root in PowerShell to check the five-brand hybrid layout. The command reports image counts and box counts in class-index order.
+Run the following from the project root in PowerShell to check the expanded five-brand hybrid layout. The command reports image counts and box counts in class-index order.
 
 ```powershell
-.\.venv\Scripts\python.exe model\validate_dataset.py dataset\hybrid-five-brand --class-count 5
+.\.venv\Scripts\python.exe model\validate_dataset.py dataset\hybrid-five-brand-expanded --class-count 5
 ```
 
 The validator checks that every image is readable, every label and group matches an image, every box stays inside the image, and every class appears in each split. It rejects exact file duplicates and capture groups shared across splits. Reviewing near-duplicates is part of assigning the capture groups.
@@ -144,25 +144,50 @@ The ignored `dataset/hybrid-five-brand/` folder contains normal YOLO `images/` a
 | Fanta | 6 | 3 | 9 |
 | 7UP | 2 | 3 | 5 |
 
-The validator read 19 training images and 37 boxes. It exited 1 with exactly two findings because validation and test contain no images. The log is `outputs/day2-hybrid-validator.txt`. Training and final evaluation remain pending. Once real validation photos are available, compare the real-shelf baseline with the hybrid on the same validation set. Use recall and count error to judge whether the isolated examples help.
+The 19-image pool was a small first pass. Only 37 of the 1,081 Shelf Recognition images had a target-brand annotation, including polygons. They contained repeated or edited copies, uneven box coverage, and some unreadable or watermarked products. Four shelf regions had boxes that could be checked and recovered in that pass. The Cold Drinks archive included catalog photos, mosaics and packaging variants. Three checked single-unit photos per brand established the training-only supplement. Many additional packages remained available for review. The original validator result is preserved in `outputs/day2-hybrid-validator.txt`.
+
+## Online-first expansion
+
+- **More real product photos.** Reviewed an additional sample of 60 Cold Drinks training images alongside the 61 original validation candidates. Added five checked packages per brand, 25 in total. The added products match the broad brand classes and still include package variants. The prepared training pool now has four shelf crops and 40 isolated package images. The two raw ZIPs, selected input image hashes, and original split audit remain intact.
+- **Synthetic training only.** Composited existing package cutouts onto two-row generated shelves with a fixed seed of 742. The renderer produced 12 images and 93 YOLO boxes from the visible masks. Quantities range from zero to four units per brand, and each brand is deliberately absent in several scenes. The shared source cutouts and generated scenes stay in training. This is supplementary data. Check its effect against a real-shelf baseline on the same real validation images before drawing conclusions about training benefit.
+- **Online evaluation.** Screened Wikimedia Commons, Flickr, and license-filtered Openverse results. Excluded same-session duplicates, unreadable brands, and files without a verifiable reusable license on the original page. The public Wikimedia server returned HTTP 429 for additional high-priority files. One promising Fanta photo had a catalog license record while the original publisher page was unavailable, so the photo remains outside the dataset. The six retained photos come from distinct documented scenes. They have no exact source-file matches or close perceptual-hash candidates against the two downloaded beverage exports in the recorded screen. This check does not guarantee the absence of every possible edit.
+
+| Split | Reviewed online scene | Approved use and attribution |
+|---|---|---|
+| Validation | Hypermarket juice shelves, none of the five targets | Nandukrishna t ajith, CC0. [Wikimedia Commons source](https://commons.wikimedia.org/wiki/File:Soft_Drinks_on_Display.jpg) |
+| Test | Target shelf crop with six Pepsi bottles | Mike Mozart (JeepersMedia), CC BY 2.0. [Flickr source](https://www.flickr.com/photos/jeepersmedia/27378220434) |
+| Test | Lima retail display crop with three Coca-Cola bottles | David Berkowitz, CC BY 2.0. [Flickr source](https://www.flickr.com/photos/25897810@N00/4869909757) |
+| Test | Fridge shelf crop with four Sprite bottles | Dimplemonkey, CC BY 2.0. [Flickr source](https://www.flickr.com/photos/85656432@N00/13910738878) |
+| Test | Woolworths shelf crop with three 7UP bottles | SMC at English Wikipedia, author-dedicated public domain. [Wikimedia Commons source](https://commons.wikimedia.org/wiki/File:Soft_drink_shelf.JPG) |
+| Test | Walmart shelf crop with Jarritos, none of the five targets | Rusty Clark, CC BY 2.0. [Flickr source](https://www.flickr.com/photos/rusty_clark/27346926391) |
+
+The builder records the source photos, original hashes, split, crops, license or dedication, and box positions in `dataset/hybrid-five-brand-expanded/provenance.json`. No evaluation image or associated source asset enters the training pool. Some public test images are shelf crops and show packaging outside Pakistan. Report them as an external check alongside the local test results.
+
+| Split | Current images | Coca-Cola boxes | Pepsi boxes | Sprite boxes | Fanta boxes | 7UP boxes |
+|---|---:|---:|---:|---:|---:|---:|
+| Training | 56 | 31 | 31 | 32 | 33 | 28 |
+| Validation | 1 | 0 | 0 | 0 | 0 | 0 |
+| Test | 5 | 3 | 6 | 4 | 0 | 3 |
+
+The validator exited 1 with exactly two coverage findings. Validation contains only a negative shelf, and the test has no confirmed Fanta example. There were no image, box, duplicate, or group-overlap errors in this run. The local log is `outputs/day2-expanded-hybrid-validator.txt`. Training remains pending.
 
 ## Minimum mobile photo plan
 
-Capture **61 new real shelf photos across nine capture groups**. This is a practical pilot recommendation. It provides held-out examples for every brand while keeping labeling manageable. It is separate from the roadmap's broader 150–300-image planning estimate. Actual model quality and university grading targets remain to be checked.
+Capture **32 new real shelf photos across seven capture groups**. This is the updated pilot recommendation after the online review, down from the original 61-photo plan. It preserves real local examples of all five brands in both evaluation splits. The wider 150–300-image roadmap estimate and grading targets remain separate.
 
-| Split | Capture groups | Photos showing all five brands | Photos showing none of the five | Total new photos |
-|---|---:|---:|---:|---:|
-| Training | 5 | 34 | 3 | 37 |
-| Validation | 2 | 10 | 2 | 12 |
-| Test | 2 | 10 | 2 | 12 |
-| **Total** | **9** | **54** | **7** | **61** |
+| Split | New groups | Photos with all five brands | Photos with one brand absent | Photos with none | Total new photos |
+|---|---:|---:|---:|---:|---:|
+| Training | 3 | 5 | 5 | 2 | 12 |
+| Validation | 2 | 5 | 5 | 1 | 11 |
+| Test | 2 | 2 | 5 | 2 | 9 |
+| **Total** | **7** | **12** | **15** | **5** | **32** |
 
-This plan gives **54 new annotated shelf images per brand**. Each of the 54 positive photos contains all five, so the same photo counts for all five brands. With the existing 19 training images, the planned total is 80 images across 56 training, 12 validation, and 12 test, which is 70/15/15. Count only photos that pass the image and annotation review. Retake blurry photos or photos with mismatched packages.
+For the five partial scenes in each split, leave out a different brand each time. This gives each brand **24 new positive photos**, with nine in training, nine in validation, and six in the local test. With the expanded pool, the planned totals are 68 training, 12 validation, and 14 test images. The test includes nine local photos and five external checks. Check class coverage and group separation before reporting scores. Retake blurry photos or photos with mismatched packages.
 
 ### Mobile photography and labeling guide
 
 1. Get permission to photograph each shelf and choose one locally available pack per brand for the live demo. Avoid faces and private information in frame. Use the same product definitions across all groups. [Pakistan soft-drink listings](https://www.carrefour.pk/mafpak/en/c/FPAK1550000)
 2. Keep each shelf and its nearby shots in one group. Use different physical shelves for training, validation, and test. Ideally reserve a separate store for test. With one store, use separate physical shelves and sessions and record the single-store limitation. Keep copies, crops, and repeated views in the source group. Reserve the test groups before taking development photos.
-3. On a positive shelf, show at least one identifiable unit of each brand. Vary counts from one to several, mix Pepsi with Coca-Cola and 7UP with Sprite, and vary order and spacing. Include a few clearly recognizable partly hidden units. For negative photos, use empty shelves or unrelated products with none of the five brands visible.
+3. Follow the full, partial, or none instruction on each line of `shot-list-online-first.csv`. Vary the visible count from one to four for present brands and leave a zero for the named missing brand. Mix Pepsi with Coca-Cola and 7UP with Sprite. Include a few recognizable partly hidden units. Use unrelated stock or empty shelves for negative photos.
 4. Use the rear phone camera at 1×. Photograph the shelf straight on and from modest left and right angles. Use normal shop lighting, tap to focus, and move slightly if the packaging or fridge glass reflects light. Retake images with blurred or unreadable packs. Save the original JPEGs.
-5. Put photos in the existing group folders under `dataset/shelf-capture-inbox/`. Fill the `location`, `capture_date`, and `permission` columns in `capture-plan.csv` using local identifiers. Keep labels paired by filename and use one box per identifiable visible unit. An audited negative photo gets an empty label file. Class order is `0` Coca-Cola, `1` Pepsi, `2` Sprite, `3` Fanta, `4` 7UP. The team can prepare the boxes after the originals and capture record are supplied.
+5. Put originals in the seven groups listed in `dataset/shelf-capture-inbox/capture-plan-online-first.csv`. Fill the `location`, `capture_date`, and `permission` fields using local identifiers. Record each filename in `shot-list-online-first.csv`. The 61-photo checklist is retained for reference. The labels can be prepared after receiving the originals. A photo gets one box per identifiable visible unit, and a checked negative gets an empty label. Class order is `0` Coca-Cola, `1` Pepsi, `2` Sprite, `3` Fanta, `4` 7UP.
