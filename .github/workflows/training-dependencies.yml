@@ -1,0 +1,59 @@
+name: Training dependency check
+
+on:
+  push:
+    branches: [main, 'day-*/**']
+    paths:
+      - requirements-train.txt
+      - .github/workflows/training-dependencies.yml
+
+permissions:
+  contents: read
+
+jobs:
+  cpu-imports:
+    name: CPU imports (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            python: ./.training-check/bin/python
+          - os: windows-latest
+            python: ./.training-check/Scripts/python.exe
+    defaults:
+      run:
+        shell: bash
+    env:
+      TRAINING_PYTHON: ${{ matrix.python }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - name: Create an isolated training environment
+        run: python -m venv .training-check
+      - name: Install the pinned CPU training packages
+        run: '"$TRAINING_PYTHON" -m pip install --only-binary=:all: -r requirements-train.txt'
+      - name: Check installed dependencies
+        run: '"$TRAINING_PYTHON" -m pip check'
+      - name: Check imports and a CPU operation
+        run: |
+          "$TRAINING_PYTHON" - <<'PY'
+          import torch
+          import torchvision
+          import ultralytics
+
+          assert torch.version.cuda is None, "Expected a CPU-only PyTorch build"
+          boxes = torch.tensor([[0.0, 0.0, 1.0, 1.0]])
+          scores = torch.tensor([0.5])
+          assert torchvision.ops.nms(boxes, scores, 0.5).tolist() == [0]
+          print(f"CPU check passed: torch={torch.__version__}, "
+                f"torchvision={torchvision.__version__}, ultralytics={ultralytics.__version__}")
+          PY

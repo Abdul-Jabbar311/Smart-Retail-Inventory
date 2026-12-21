@@ -80,6 +80,7 @@ A **weight file** contains what the model learned during training. The planned m
 - **Why.** Catch broken labels early and keep pictures of the same shelf scene together. This makes the later test set a fairer check on new images.
 - **How.** The validator reports image and box counts by split. It checks readable images, whole-number class IDs, normalized boxes, matching labels, exact duplicates, and group overlap. A matching empty label file marks an image with zero target products. See the [dataset layout and validation command](documentation/data-card.md).
 - **Verification.** The tests use generated images and labels to check valid inputs and deliberately bad data. The GitHub Actions workflow runs the same tests on daily branches, pull requests to `main`, and pushes to `main`.
+- **Training dependencies.** A separate GitHub Actions check will install the CPU training requirements in clean Python 3.11 environments on Windows and Linux. It will import the three pinned packages and run a small CPU operation to check that the compiled libraries work together.
 
 ## 5. Application Pipeline
 
