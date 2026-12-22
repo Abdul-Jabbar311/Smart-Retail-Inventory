@@ -1,1 +1,6 @@
-# Runtime dependencies will be pinned after compatibility testing in isolated environments.
+# Day 4 local backend runtime for Python 3.11 on Windows or Linux x86-64.
+-r requirements-backend.txt
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.12.0+cpu
+torchvision==0.27.0+cpu
+ultralytics==8.4.251

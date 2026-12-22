@@ -1,3 +1,3 @@
-# Day 2 dataset validation and tests on Python 3.11.
-Pillow==13.0.0
+# Lightweight development and backend test dependencies for Python 3.11.
+-r requirements-backend.txt
 pytest==9.2.0

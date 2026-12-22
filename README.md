@@ -19,3 +19,5 @@ Day 1 setup is complete. The isolated development environment and the first push
 Day 2 prepared and verified an online-only dataset for Coca-Cola, Pepsi, Sprite, Fanta, and 7UP. It contains 56 training images, 7 real shelf validation images, and 8 real shelf test images. Photos and labels stay outside Git. The dataset covers a small prototype. [Dataset counts and sources](documentation/data-card.md#verified-online-only-split)
 
 Day 3 trained a lightweight YOLO11n detector on the local CPU. The selected checkpoint is available locally and has preliminary results on seven validation photos. [Training commands and results](documentation/training.md#day-3-performance-follow-up)
+
+Day 4 added local image inference, reviewed inventory counts, SQLite snapshots, and backend tests. [Backend setup, verification, and viva notes](documentation/backend.md)

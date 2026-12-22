@@ -1,8 +1,8 @@
 # Smart Retail Inventory Project Pipeline
 
-**Completed.** Day 1 established the isolated Python 3.11 workspace, starter folders, and verified GitHub baseline. Day 2 added dataset validation, dependency checks, source audits, and a verified online-only dataset of five beverage brands. Day 3 trained and validated the pilot detector.
+**Completed.** Day 1 established the isolated Python 3.11 workspace, starter folders, and verified GitHub baseline. Day 2 added dataset validation, dependency checks, source audits, and a verified online-only dataset of five beverage brands. Day 3 trained and validated the pilot detector. Day 4 built and verified the local inventory backend.
 
-**Planned.** The application, final model evaluation, and live deployment are described below as a design. The shelf example uses illustrative counts.
+**Planned.** The dashboard, final model evaluation, and live deployment are described below as a design. The shelf example uses illustrative counts.
 
 Use this guide to understand the design. The [official roadmap](Reference/AGENTS.md) defines the approved scope and checkpoints. The [progress log](PROJECT_PROGRESS.md) tracks development status and verification evidence.
 
@@ -100,13 +100,13 @@ A **weight file** contains what the model learned during training. The planned m
 
 ## 5. Application Pipeline
 
-| Part | What and why | How it is planned |
+| Part | What and why | Implementation or next step |
 |---|---|---|
 | Frontend | Gives the shopkeeper one place to upload, review, and report. | `frontend/streamlit_app.py` will show the shelf selector, original and annotated images, confidence scores, editable counts, and a confirmation action. |
-| Backend | Keeps file checks and stock rules consistent across the interface and tests. | Python services in `app/` will validate JPEG and PNG files, reject invalid or oversized uploads, correct image orientation, and enforce inventory rules. |
-| Model integration | Turns the approved detector into an application component. | `app/inference.py` will load the verified model once for reuse, run CPU predictions, and return class, score, box, and per-product count. Uploaded images stay isolated from other user sessions. |
-| Database | Saves inventory records and retains scan history. | `app/storage.py` will store products, shelf assignments, thresholds, scan IDs, timestamps, model versions, predicted counts, and approved counts. Raw photos are temporary by default. |
-| Inventory management | Uses the reviewed scan as the current shelf count. | `app/inventory.py` will validate whole, nonnegative counts. Confirm an empty shelf explicitly. Save each scan once using a unique scan ID and one transaction, which saves the records together or leaves the inventory as it was. |
+| Backend | Keeps file checks and stock rules consistent across the interface and tests. | Python services in `app/` validate JPEG and PNG files, reject invalid or oversized uploads, correct image orientation, and enforce inventory rules. |
+| Model integration | Turns the approved detector into an application component. | `app/inference.py` loads the verified model once for reuse, runs CPU predictions, and returns class, score, box, and per-product count. Uploaded images stay isolated from other user sessions. |
+| Database | Saves inventory records and retains scan history. | `app/storage.py` stores products, shelf assignments, thresholds, scan IDs, timestamps, model versions, predicted counts, and approved counts. Raw photos are temporary by default. |
+| Inventory management | Uses the reviewed scan as the current shelf count. | `app/inventory.py` validates whole, nonnegative counts. Confirm an empty shelf explicitly. Save each scan once using a unique scan ID and one transaction, which saves the records together or leaves the inventory as it was. |
 | Low-stock alerts | Tells the shopkeeper which approved counts need attention. | Compare the newest approved count for each product with its reorder threshold. Show an unknown state for a shelf awaiting its first approved scan. |
 | Reports and dashboard | Turn approved scans into information the shopkeeper can act on. | Show visible units, low-stock and out-of-stock products, the last confirmed scan time, and history. Export shelf, product, predicted count, approved count, status, model version, and timestamp to CSV. |
 
@@ -120,6 +120,13 @@ Example stock rules for a product with a threshold of **3**.
 | 3 or more | In stock |
 
 Each scan is a fresh snapshot of the shelf. The database retains the original predictions and the approved values as separate fields. A second scan updates the displayed snapshot, and a repeated confirmation of the same scan ID leaves one record in history.
+
+### Day 4 backend
+
+- **What.** Built upload validation and CPU inference for all five products, a confirmation and correction service, and a SQLAlchemy-backed SQLite inventory.
+- **Why.** Human approval protects stock from model mistakes. Separate predicted and approved counts preserve evidence for evaluation. A unique scan ID and one transaction protect inventory from retries and partial writes.
+- **How.** Prepare a pending review with a validated photo and a versioned prediction. Confirm whole counts for every product. The newest approved snapshot drives stock and alerts while earlier snapshots stay in history. A compatible model uses the same detector interface and product IDs. [Backend guide and verification](documentation/backend.md)
+- **Day 6 pending.** Collect more independent permission-cleared shelf images, retrain candidate detectors, and compare performance. Freeze the chosen checkpoint and thresholds before opening the final test split.
 
 ## 6. System Architecture
 
