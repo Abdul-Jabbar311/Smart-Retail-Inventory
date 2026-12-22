@@ -1,0 +1,228 @@
+# Smart Retail Inventory Project Pipeline
+
+**Completed.** Day 1 established the isolated Python 3.11 workspace, starter folders, and verified GitHub baseline. Day 2 added dataset validation, dependency checks, source audits, and a verified online-only dataset of five beverage brands.
+
+**Planned.** The trained model, application, model evaluation, and live deployment are described below as a design. The shelf example uses illustrative counts.
+
+Use this guide to understand the design. The [official roadmap](Reference/AGENTS.md) defines the approved scope and checkpoints. The [progress log](PROJECT_PROGRESS.md) tracks development status and verification evidence.
+
+## 1. Project Introduction
+
+- **Problem.** A shopkeeper has to count products on shelves by hand. Counts can become outdated between checks, and counting the same shelf repeatedly takes time.
+- **Purpose.** Turn a shelf photo into a reviewed count of visible products and show which products need attention.
+- **Objectives.** Detect and count Coca-Cola, Pepsi, Sprite, Fanta, and 7UP, let a person correct the counts, and store approved scans. Show stock status, scan history, and a downloadable report. [Product scope](documentation/requirements.md#provisional-product-list)
+- **Real-world use case.** A shopkeeper photographs a shelf before restocking. The dashboard shows that only two juice bottles are visible, so the shopkeeper can check the shelf and decide what to replenish.
+
+The prototype covers one store and one shelf per scan. A shelf photo captures visible units.
+
+## 2. Complete Project Workflow
+
+The shopkeeper selects a shelf and uploads a JPEG or PNG. The app checks the file and runs the detector. Each accepted detection has a product class, a box, and a confidence score. The app counts boxes by class and shows the result for review.
+
+The shopkeeper corrects any missed or duplicate items and approves the counts. The newest approved scan becomes the current shelf snapshot, while earlier scans stay in history. The dashboard and CSV use the approved snapshot. A failed upload, failed prediction, or cancelled review leaves the previous snapshot in place.
+
+```mermaid
+flowchart TD
+    Start["Select a shelf and upload a photo"] --> Valid{"Image valid?"}
+    Valid -->|No| Error["Show an error and keep the previous snapshot"]
+    Valid -->|Yes| Detect["Decode and orient image, then run YOLO"]
+    Detect --> Result{"Prediction succeeded?"}
+    Result -->|No| Error
+    Result -->|Yes| Review["Review boxes and predicted counts"]
+    Review --> Correct["Correct counts and confirm an empty shelf if applicable"]
+    Correct --> Approve{"Approve the scan?"}
+    Approve -->|Cancel| Cancelled["Keep the previous snapshot"]
+    Approve -->|Confirm| Save["Save counts and scan history in one transaction"]
+    Save --> Saved{"Save succeeded?"}
+    Saved -->|No| Error
+    Saved -->|Yes| Snapshot["Read the latest approved shelf snapshot"]
+    Snapshot --> Dashboard["Dashboard, low-stock alerts, and history"]
+    Snapshot --> Report["CSV report"]
+```
+
+## 3. Technology Stack
+
+| Technology | What it does | Why we chose it and how we plan to use it |
+|---|---|---|
+| Python 3.11, `venv`, and `pip` | Run Python code and manage packages in an isolated environment. | Use one Python version for development and deployment. Install tested package versions into the project environment. |
+| Windows PowerShell and Cursor | Provide the local terminal and editor. | Run project commands from the verified workspace and point the editor at its Python environment. |
+| Ultralytics YOLO | Detects objects and draws a box around each one. | Fine-tune a small pretrained detector for the selected products, then run predictions on a CPU. |
+| PyTorch and TorchVision | Provide the model runtime and compatible computer vision tools. | Choose and test a matching package pair that supports the selected YOLO model and Python version. |
+| OpenCV or Pillow | Decode and prepare images and help draw annotations. | Select the image library during compatibility testing. Use it to prepare safe, readable inputs and show detections. |
+| Streamlit | Builds a browser interface from Python. | Put upload, review, and reporting in a small app that can call Python services directly. |
+| SQLite | Stores a local database in a file. | Develop and test inventory rules locally with simple setup. |
+| PostgreSQL, SQLAlchemy, and Psycopg | PostgreSQL stores hosted records. SQLAlchemy manages database access. Psycopg is the planned PostgreSQL driver. | Use a dedicated hosted database for durable scans. Keep database access in one Python service and test against each intended database. |
+| pytest and GitHub Actions | Run tests locally and in automated GitHub checks. | Use synthetic inputs and a clean installation to catch broken changes before merging. |
+| Git and GitHub | Track code changes and support team review. | Use a branch for each development day and review changes in pull requests before updating `main`. |
+| Streamlit Community Cloud | Hosts the Streamlit application. | Deploy the approved `main` branch with the tested Python version and configure credentials as deployment secrets. |
+| CSV, Markdown, and Mermaid | Package reports as tabular files and document the design with text and diagrams. | Let a shopkeeper open a report in a spreadsheet and give the project team a readable technical reference. |
+
+The exact package versions, annotation tool, YOLO variant, and hosting settings will be chosen during their approved checkpoints.
+
+## 4. Machine Learning Pipeline
+
+| Step | What and why | How it is planned |
+|---|---|---|
+| Dataset collection | Collect examples that resemble real shelves. Variety helps the model handle new photos. | Use licensed online sources. Review shelf scenes with different brands, counts, angles, and lighting. Include shelves with none of the target products. Keep published source and license records. The roadmap’s 150–300 images is a planning estimate. Day 2 verified 71 images. |
+| Image annotation | Tell the model where each product is and which class it belongs to. | Give each product a stable ID, display name, and class index. Draw one rectangle around each identifiable visible unit. Document how partial visibility is labeled and which images intentionally have zero product boxes. |
+| Data preprocessing | Prepare images and labels consistently so training reads valid inputs. | Check image readability, class IDs, box coordinates, duplicates, and missing labels. Validate box coordinates expressed as fractions of image size. Keep boxes aligned during resizing and record the preprocessing used for training and inference. |
+| Data augmentation | Create realistic variations of training images to help the model handle changes in the shop. | During training, evaluate small changes such as brightness or scale. Preserve product identity and move boxes with any geometric change. Apply augmentation only to training images and record what was used. |
+| Dataset splitting | Give the model separate data for learning, tuning, and final measurement. | Aim for roughly 70% training, 15% validation, and 15% test. Split by capture session or scene so near-duplicates stay together. Check that each product appears in each split and record the grouping rules, counts, and seed. |
+| YOLO model training | Fine-tune a model that already has general object detection skills. | Choose a small pretrained model and verify its source and license. Run a short trial to check labels, paths, training errors, and predictions before the full run. Record the settings and save a versioned copy of the chosen weights outside Git. |
+| Model validation and testing | Use validation data to make choices and test data to measure the final result. | Compare the baseline and fine-tuned model where classes can be matched. Use validation images to choose confidence and overlap rules. Freeze the model and settings before opening the held-out test set. |
+| Detection and counting | Locate visible products and turn boxes into per-product totals. | On CPU, load the verified model, predict boxes and scores, apply the chosen filters to reduce unwanted or duplicate boxes, and count accepted boxes by class. Show expected classes with zero detections in the review. |
+
+A **weight file** contains what the model learned during training. The planned model manifest will record the file’s trusted source and SHA-256 checksum, along with the model version, class order, thresholds, and runtime requirements. Comparing the checksum before loading helps verify that the app received the intended file.
+
+### Day 2 dataset checks
+
+- **What.** `model/validate_dataset.py` checks YOLO labels and reads each image’s capture group from `groups.csv`. Images, labels, and the group table live in the ignored `dataset/` folder.
+- **Why.** Catch broken labels early and keep pictures of the same shelf scene together. This makes the later test set a fairer check on new images.
+- **How.** The validator reports image and box counts by split. It checks readable images, whole-number class IDs, normalized boxes, matching labels, exact duplicates, and group overlap. A matching empty label file marks an image with zero target products. See the [dataset layout and validation command](documentation/data-card.md).
+- **Verification.** The tests use generated images and labels to check valid inputs and deliberately bad data. The GitHub Actions workflow runs the same tests on daily branches, pull requests to `main`, and pushes to `main`.
+- **Training dependencies.** A separate GitHub Actions check installs the CPU training requirements in clean Python 3.11 environments on Windows and Linux. It imports PyTorch, TorchVision, and Ultralytics, checks installed dependencies, and runs a TorchVision bounding-box operation on CPU to check that the compiled libraries work together.
+- **Dataset audit.** The two beverage exports provided 4,789 paired images. The five-brand shelf review found repeated scenes across splits and missing 7UP in validation and test. Cold Drinks contains augmented packaging photos and no test split. Raw exports remain separate. [Verified counts and review](documentation/data-card.md#five-brand-archive-audit)
+- **Training preparation.** Kept four reviewed shelf crops and converted two retained Sprite outlines to rectangular labels. Added 40 checked package photos and 12 synthetic training scenes with varied quantities and missing brands. [Training pool and expansion](documentation/data-card.md#online-first-expansion)
+- **Online-only evaluation.** Grouped 15 licensed real shelf crops into 5 validation scenes and 8 test scenes. All five brands appear in each split, and the validator has passed. Use validation scenes to choose settings and keep the independent test scenes for final evaluation. The small number of distinct shelves limits what a score can tell us. [Final splits and licenses](documentation/data-card.md#verified-online-only-split)
+
+## 5. Application Pipeline
+
+| Part | What and why | How it is planned |
+|---|---|---|
+| Frontend | Gives the shopkeeper one place to upload, review, and report. | `frontend/streamlit_app.py` will show the shelf selector, original and annotated images, confidence scores, editable counts, and a confirmation action. |
+| Backend | Keeps file checks and stock rules consistent across the interface and tests. | Python services in `app/` will validate JPEG and PNG files, reject invalid or oversized uploads, correct image orientation, and enforce inventory rules. |
+| Model integration | Turns the approved detector into an application component. | `app/inference.py` will load the verified model once for reuse, run CPU predictions, and return class, score, box, and per-product count. Uploaded images stay isolated from other user sessions. |
+| Database | Saves inventory records and retains scan history. | `app/storage.py` will store products, shelf assignments, thresholds, scan IDs, timestamps, model versions, predicted counts, and approved counts. Raw photos are temporary by default. |
+| Inventory management | Uses the reviewed scan as the current shelf count. | `app/inventory.py` will validate whole, nonnegative counts. Confirm an empty shelf explicitly. Save each scan once using a unique scan ID and one transaction, which saves the records together or leaves the inventory as it was. |
+| Low-stock alerts | Tells the shopkeeper which approved counts need attention. | Compare the newest approved count for each product with its reorder threshold. Show an unknown state for a shelf awaiting its first approved scan. |
+| Reports and dashboard | Turn approved scans into information the shopkeeper can act on. | Show visible units, low-stock and out-of-stock products, the last confirmed scan time, and history. Export shelf, product, predicted count, approved count, status, model version, and timestamp to CSV. |
+
+Example stock rules for a product with a threshold of **3**.
+
+| Latest approved count | Status |
+|---|---|
+| No approved scan | Unknown |
+| 0 | Out of stock |
+| 1 or 2 | Low stock |
+| 3 or more | In stock |
+
+Each scan is a fresh snapshot of the shelf. The database retains the original predictions and the approved values as separate fields. A second scan updates the displayed snapshot, and a repeated confirmation of the same scan ID leaves one record in history.
+
+## 6. System Architecture
+
+Model development happens before the application uses the detector. The approved model and its manifest connect the two parts. Inside the running app, Streamlit calls Python services for predictions, stock rules, and storage. The storage service uses SQLite locally and PostgreSQL in the hosted environment.
+
+```mermaid
+flowchart LR
+    Shopkeeper["Shopkeeper"]
+    subgraph Training["Offline model development"]
+        Data["Labeled images and splits"] --> Train["Train and evaluate YOLO"]
+        Train --> Artifact["Approved weights and manifest"]
+    end
+    subgraph Application["Streamlit application"]
+        UI["Shelf upload, review, dashboard, and CSV"]
+        Inference["Image validation and CPU inference"]
+        Inventory["Inventory rules and stock status"]
+        Storage["Database access"]
+        UI -->|Photo| Inference
+        Inference -->|Boxes and predicted counts| UI
+        UI -->|Confirm or request a scan| Inventory
+        Inventory -->|Save or read scans| Storage
+        Storage -->|Approved records| Inventory
+        Inventory -->|Current counts, status, and history| UI
+    end
+    Shopkeeper -->|Upload and review| UI
+    UI -->|Show results and export| Shopkeeper
+    Artifact -->|Verify and load| Inference
+    Storage -->|Local development| SQLite["SQLite"]
+    Storage -->|Hosted application| PostgreSQL["PostgreSQL"]
+```
+
+## 7. Project Folder Structure
+
+The eight project folders were created on Day 1. Day 2 added the dataset validator, tests, and supporting documents.
+
+| Folder or file | Purpose |
+|---|---|
+| `app/` | Python services for image validation, inference, inventory rules, and database access. |
+| `frontend/` | Streamlit entry point and dashboard components. |
+| `model/` | Contains `validate_dataset.py`. Planned model files include `train.py`, `evaluate.py`, the class mapping, and the model manifest. Weight files are stored outside Git. |
+| `dataset/` | Local photos, labels, and data splits. Git ignores this folder. |
+| `notebooks/` | Optional exploration and training notes. Clear generated outputs before sharing a notebook. |
+| `outputs/` | Local predictions, temporary reports, and exports. Git ignores this folder. |
+| `tests/` | Contains synthetic dataset tests. Planned tests cover services, database behavior, and the app workflow. |
+| `documentation/` | Contains requirements and the data card. Planned documents cover evaluation, deployment, and the viva. |
+| `.github/workflows/` | GitHub Actions definitions for synthetic tests and CPU training-dependency checks. |
+| `.python/`, `.venv/`, and `.vscode/` | Local portable interpreter, isolated package environment, and workspace editor settings. Git ignores these paths. |
+| `.gitignore` | Rules that exclude local tools, private data, secrets, model weights, and generated files. |
+| `README.md` and `requirements*.txt` | Project entry point and separate dependency lists for runtime, development, and model training. |
+| `AGENTS.md` and `Reference/AGENTS.md` | Workspace instructions and the official eight-day plan. |
+| `PROJECT_PIPELINE.md` | The design and learning reference for understanding how the project works. |
+| `PROJECT_PROGRESS.md` | Development status, checkpoints, and verification evidence. |
+
+## 8. Eight-Day Development Roadmap
+
+| Day | What we build and why | Expected output | Learning outcome |
+|---|---|---|---|
+| 1 | Isolate Python and set up GitHub so work can be reproduced and reviewed. | Verified workspace, starter folders, and a clean first push. | Explain virtual environments, Git branches, and local versus remote commits. |
+| 2 | Agree on the rubric, products, image rights, and success criteria. Validate labels and split the data to support a fair evaluation. Set up dependency lists and automated checks. | Requirements, data card, validated labels and split counts, dependency lists, and passing basic CI checks. | Explain product IDs, labeling, data leakage, and why we keep a test set. |
+| 3 | Run a short training trial, then fine-tune and compare detectors to choose a CPU-ready model. | Training and evaluation scripts, recorded validation evidence, versioned weights, and a manifest. | Explain transfer learning, confidence thresholds, and reproducible training. |
+| 4 | Connect predictions to approved shelf counts and protect the database from partial or repeated saves. | Inference and inventory services with tests for snapshots, validation, and duplicate confirmation. | Explain why a stock snapshot replaces the prior count and how a transaction protects a save. |
+| 5 | Build the browser workflow so a shopkeeper can review photos and use the reports. | Local dashboard, count correction, scan history, and CSV export. | Explain how the UI calls the backend and how the report follows an approved scan. |
+| 6 | Test the frozen model, measure counting errors and speed, and rehearse deployment. | Held-out evaluation report, passing checks, and a clean Linux CPU startup rehearsal. | Interpret detection and count metrics and explain what may affect deployment. |
+| 7 | Publish the approved demo and verify how it behaves after a restart. | Live app, deployment guide, and verified access and storage behavior. | Explain deployment secrets, model artifact checks, and durable storage. |
+| 8 | Rehearse setup, finish the report and viva material, and publish the approved release. | Release, project report, slides, and a backup demo recording. | Demonstrate the workflow and defend the design, measured results, and limitations. |
+
+Before implementing a major feature, update the relevant section here with **what** will be built, **why** it is needed, and **how** it is intended to work. After implementation, update the same section with the actual behavior and important decisions.
+
+## 9. Model Evaluation
+
+A detection is correct when it identifies the expected class and its box overlaps the labeled box enough. **Intersection over union (IoU)** measures this overlap as the shared area divided by the total area covered by either box. Each labeled item can count as a correct match once.
+
+| Metric | Simple meaning |
+|---|---|
+| Precision | Of the boxes the model predicted, how many were correct? Low precision often means many false alarms or duplicate boxes. Formula `TP / (TP + FP)`. |
+| Recall | Of the labeled products in the photo, how many did the model find? Low recall means the model missed more visible items. Formula `TP / (TP + FN)`. |
+| F1-score | Combines precision and recall into one score. It is high only when both are high. Formula `2 × precision × recall / (precision + recall)`. |
+| mAP | Mean average precision summarizes how well boxes are detected and localized across classes. Average precision summarizes the precision–recall curve for one class. `mAP@0.5` uses one IoU threshold of 0.50. `mAP@0.5:0.95` averages across thresholds from 0.50 through 0.95, including stricter box matches. |
+| Counting MAE | Mean absolute error tells us how many units the count differs by on average. Take the absolute difference between predicted and labeled counts for each image and product pair, then average the differences. Include zero-count cases. |
+
+`TP` counts correct matches, `FP` counts wrong or extra predictions, and `FN` counts labeled objects the model missed. For example, true counts of **3, 2, 0** and predicted counts of **2, 2, 1** give absolute errors of **1, 0, 1**, so counting MAE is **2/3 of a unit per image and product pair**.
+
+The planned Day 6 evaluation uses model predictions before any human corrections. The report will record the held-out image count, per-class precision and recall, mAP, exact-count rate, count error, and cold-start and warm-inference timing. The MAE example above is explanatory.
+
+## 10. Deployment Pipeline
+
+1. **Review on GitHub.** Use a daily branch and pull request. Automated checks install dependencies from a clean checkout and run tests with synthetic inputs. Review the changes and passing checks before the approved merge to `main`.
+2. **Rehearse on Linux CPU.** Confirm the runtime dependencies and model work together. Rehearse loading the model and restarting the app. Test upload errors, database failures, repeat submission, and CSV output.
+3. **Prepare the model and database.** Store approved model weights in a trusted versioned location outside Git and check their checksum before loading. Use a dedicated PostgreSQL database and a reviewed setup for its tables. Put database and model access credentials in deployment secrets.
+4. **Deploy the approved branch.** Configure Streamlit Community Cloud to use `main`, `frontend/streamlit_app.py`, and the tested Python version. Give authorized users access to shared writes. Keep anonymous demo edits temporary and label them as such.
+5. **Check the live app.** Use a second browser session to confirm model loading, permitted uploads, count corrections, alerts, CSV, and access rules. Check whether authorized records survive a restart. Record the verified URL, Git commit, model version, database schema version, and smoke-test results. Document how to recover with a known-good commit, compatible model, and compatible database schema.
+
+## 11. Practical Example
+
+Imagine a photo of shelf **S1** with tea boxes, juice bottles, and cracker bags. A shelf divider partly covers one identifiable tea box. The shopkeeper can see five tea boxes and two juice bottles in the photo. The cracker section is empty.
+
+| Product | Model count | Approved count | Status with threshold 3 |
+|---|---:|---:|---|
+| Tea boxes | 4 | 5 | In stock |
+| Juice bottles | 2 | 2 | Low stock |
+| Cracker bags | 0 | 0 | Out of stock |
+
+1. The shopkeeper selects **S1** and uploads the image. The app shows the boxes the model found.
+2. The shopkeeper notices the missed tea box, changes the tea count from **4** to **5**, and confirms all three counts.
+3. The saved scan keeps both the original and approved values. The dashboard shows **7 visible units** and flags the juice and cracker sections. The CSV lists the same approved counts and stock statuses.
+4. Later, a second approved scan finds **2 tea boxes**. The dashboard now shows **2** for tea and marks it low stock, while the earlier approved count of **5** remains in history.
+
+These numbers illustrate the workflow.
+
+## 12. Project Limitations and Future Improvements
+
+| Limitation | Possible improvement |
+|---|---|
+| Photos show visible stock. Items behind the front row and stock in the backroom require another source. | Offer guided photo capture and explore an approved multi-view workflow with a way to prevent double counts. |
+| Glare, crowding, and partial visibility can hide products or confuse boxes. | Collect more permission-cleared photos of difficult cases and evaluate changes on unseen images. Keep human review for uncertain counts. |
+| The first detector will support the selected products, and each scan belongs to one shelf. | Extend coverage after collecting and checking independent examples of additional products. Update the class list, annotations, and tests for each addition. |
+| CPU speed and hosting limits affect how quickly the app can serve results. | Measure latency in the deployment rehearsal and evaluate a smaller validated model or CPU runtime if needed. |
+
+Live CCTV, point-of-sale integration, automatic purchasing, forecasting, multi-store support, and mobile apps are outside the eight-day scope.

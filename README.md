@@ -4,7 +4,7 @@ Smart Retail Inventory is a university prototype for counting visible products i
 
 ## Prototype scope
 
-- One store, one shelf per scan, and three visually distinct packaged products.
+- One store, one shelf per scan, and five target beverage brands. [Day 2 product scope](documentation/requirements.md#provisional-product-list)
 - A YOLO detector for visible items and a Streamlit interface for review and inventory history.
 - SQLite for local development, with PostgreSQL planned for durable hosted storage.
 
@@ -15,3 +15,5 @@ The project targets Python 3.11. In a prepared Windows workspace, `.venv` contai
 On Windows with Python 3.11 registered in the Python launcher and no existing `.venv`, `py -3.11 -m venv .venv` creates the environment. Runtime dependencies will be pinned after compatibility testing.
 
 Day 1 setup is complete. The isolated development environment and the first push to `main` were verified. See the [eight-day roadmap](Reference/AGENTS.md) for the planned work and the [progress log](PROJECT_PROGRESS.md) for the baseline commit and verification details.
+
+Day 2 prepared and verified an online-only dataset for Coca-Cola, Pepsi, Sprite, Fanta, and 7UP. It contains 56 training images, 7 real shelf validation images, and 8 real shelf test images. Photos and labels stay outside Git. The dataset is a small prototype and model training is pending. [Dataset counts and sources](documentation/data-card.md#verified-online-only-split)
