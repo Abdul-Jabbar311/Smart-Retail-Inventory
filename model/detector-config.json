@@ -1,0 +1,54 @@
+{
+  "dataset": "dataset/online-five-brand",
+  "classes": ["Coca-Cola", "Pepsi", "Sprite", "Fanta", "7UP"],
+  "pretrained": {
+    "path": "weights/day3/yolo11n.pt",
+    "source": "https://github.com/ultralytics/assets/releases/download/v8.3.0/yolo11n.pt",
+    "sha256": "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1",
+    "license": "AGPL-3.0"
+  },
+  "cpu_threads": 4,
+  "trial_epochs": 2,
+  "training": {
+    "epochs": 32,
+    "patience": 8,
+    "imgsz": 416,
+    "batch": 8,
+    "nbs": 8,
+    "seed": 42,
+    "deterministic": true,
+    "freeze": 10,
+    "optimizer": "AdamW",
+    "lr0": 0.001,
+    "warmup_epochs": 0.0,
+    "workers": 0,
+    "amp": false,
+    "degrees": 3.0,
+    "translate": 0.08,
+    "scale": 0.2,
+    "fliplr": 0.0,
+    "hsv_h": 0.005,
+    "hsv_s": 0.3,
+    "hsv_v": 0.25,
+    "mosaic": 0.0,
+    "mixup": 0.0,
+    "close_mosaic": 0
+  },
+  "training_profiles": {
+    "head-only": {
+      "epochs": 24,
+      "patience": 6,
+      "freeze": 23,
+      "lr0": 0.00035
+    }
+  },
+  "validation": {
+    "ap_confidence": 0.001,
+    "ap_nms_iou": 0.7,
+    "match_iou": 0.5,
+    "confidence_grid": [0.05, 0.1, 0.2, 0.3, 0.45, 0.55, 0.65, 0.75, 0.85],
+    "nms_iou_grid": [0.45, 0.6, 0.7],
+    "agnostic_nms_grid": [false, true],
+    "max_det": 100
+  }
+}

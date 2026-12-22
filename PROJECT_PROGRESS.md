@@ -3,8 +3,8 @@
 | Day | Outcome | Status | Evidence / issue / PR | Next action |
 |---|---|---|---|---|
 | 1 | Independent workspace and GitHub | Complete | Isolated workspace and first push to `main` verified. | Continue on Day 2. |
-| 2 | Data and splits | Data verified for the online-only pilot | The five-class dataset passes validation with 56 training, 7 validation, and 8 test images. The two held-out splits contain only real shelf photos. [Dataset evidence](documentation/data-card.md#verified-online-only-split) [Issue #1](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/issues/1) [Draft PR #2](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/pull/2) | Review the Day 2 draft and confirm the next checkpoint. |
-| 3 | Trained detector | Pending | — | Verify dataset. |
+| 2 | Data and splits | Complete | The five-class dataset passed validation. The reviewed pull request merged to `main`. [Dataset evidence](documentation/data-card.md#verified-online-only-split) [PR #2](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/pull/2) | Continue with the approved Day 3 scope. |
+| 3 | Trained detector | Model verified for the pilot | Reproduced the training and validation configuration and reloaded the selected checkpoint on CPU. [Training record](documentation/training.md) [Issue #3](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/issues/3) | Review the Day 3 pull request. |
 | 4 | Inventory service | Pending | — | Test snapshots. |
 | 5 | Dashboard | Pending | — | Check the review workflow. |
 | 6 | Evaluation and CI | Pending | — | Freeze the candidate. |
@@ -40,3 +40,10 @@
 - **Online-only pilot.** Added 9 reviewed shelf crops from 7 licensed independent scenes. The active dataset is `dataset/online-five-brand/`. All five brands appear in both real shelf splits. The validator passed on 71 images and 198 boxes, and the group and duplicate checks found no overlap between splits. The 61-photo and 32-photo collection plans are retired. [Verified counts, licenses, and limitations](documentation/data-card.md#verified-online-only-split)
 - **Final local checks.** The 13 synthetic tests passed again, including rejection of a deliberately invalid YOLO label. `pip check` reported no broken requirements. The actual dataset validator output is in `outputs/day2-online-final-validator.txt` and the new box overlays are in `outputs/online-only-evaluation-overlays.jpg`. Both stay local. The rubric, model accuracy, training time, and hosting access remain unverified.
 - **GitHub.** GitHub Actions passed dependency installation, `pip check`, and synthetic tests on the Day 2 branch. The authenticated repository owner opened the tracking issue and the draft from `day-02/data` into `main`. [Passing synthetic checks](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/actions/runs/50823141000) [Day 2 issue](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/issues/1) [Draft pull request](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/pull/2)
+
+## Day 3 handoff
+
+- **Baseline.** The reviewed Day 2 pull request merged into `main` at `712efb5616987394df64e718442a6d37eee5d8f7`. Day 3 work is on `day-03/detector`. [Approved Day 2 PR](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/pull/2)
+- **Training.** The isolated Python 3.11 CPU environment installed the pinned stack and passed `pip check` and the CPU box operation. The YOLO11n trial took 42.85 seconds. The standard and head-only follow-ups stopped at 14 and 19 epochs. [Reproduction steps](documentation/training.md#how-to-reproduce-the-runs)
+- **Selection.** The standard checkpoint had the best F1 and count MAE at its cutoff on seven real validation photos. It matched 4 of 18 labeled products, with 10 false detections and 14 misses. The Day 6 test was excluded from every training and evaluation command. [Measured results](documentation/training.md#measured-results)
+- **Verification.** A fresh CPU process loaded the versioned checkpoint, matched its hash against the backup, and saved a validation annotation. All 16 local tests passed. Weights, dataset files, and training outputs stay outside Git. [Model manifest](model/manifest.json)

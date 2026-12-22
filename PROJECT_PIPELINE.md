@@ -1,8 +1,8 @@
 # Smart Retail Inventory Project Pipeline
 
-**Completed.** Day 1 established the isolated Python 3.11 workspace, starter folders, and verified GitHub baseline. Day 2 added dataset validation, dependency checks, source audits, and a verified online-only dataset of five beverage brands.
+**Completed.** Day 1 established the isolated Python 3.11 workspace, starter folders, and verified GitHub baseline. Day 2 added dataset validation, dependency checks, source audits, and a verified online-only dataset of five beverage brands. Day 3 trained and validated the pilot detector.
 
-**Planned.** The trained model, application, model evaluation, and live deployment are described below as a design. The shelf example uses illustrative counts.
+**Planned.** The application, final model evaluation, and live deployment are described below as a design. The shelf example uses illustrative counts.
 
 Use this guide to understand the design. The [official roadmap](Reference/AGENTS.md) defines the approved scope and checkpoints. The [progress log](PROJECT_PROGRESS.md) tracks development status and verification evidence.
 
@@ -85,6 +85,13 @@ A **weight file** contains what the model learned during training. The planned m
 - **Training preparation.** Kept four reviewed shelf crops and converted two retained Sprite outlines to rectangular labels. Added 40 checked package photos and 12 synthetic training scenes with varied quantities and missing brands. [Training pool and expansion](documentation/data-card.md#online-first-expansion)
 - **Online-only evaluation.** Grouped 15 licensed real shelf crops into 5 validation scenes and 8 test scenes. All five brands appear in each split, and the validator has passed. Use validation scenes to choose settings and keep the independent test scenes for final evaluation. The small number of distinct shelves limits what a score can tell us. [Final splits and licenses](documentation/data-card.md#verified-online-only-split)
 
+### Day 3 detector
+
+- **What.** Fine-tuned the five-brand YOLO11n detector on the local Windows CPU. Saved reproducible training and evaluation commands and a versioned counting checkpoint.
+- **Why.** Transfer learning reuses visual features already learned by YOLO. Freezing early layers, using mild training-only changes, and stopping when validation stalls help limit memorization on the small dataset.
+- **How.** Compared a two-epoch baseline, a standard fine-tune, and a head-only fine-tune on the same seven validation images. Selected the standard fine-tune for its better F1 and counting MAE at the chosen cutoff. A fresh CPU process loaded the versioned file and annotated two Fanta units. [Training record and limitations](documentation/training.md#selected-checkpoint-and-limits)
+- **What remains.** The selected model matched 4 of 18 labeled products on validation. The test split remains sealed until Day 6. The expected workflow includes human correction before saving stock counts.
+
 ## 5. Application Pipeline
 
 | Part | What and why | How it is planned |
@@ -146,7 +153,7 @@ The eight project folders were created on Day 1. Day 2 added the dataset validat
 |---|---|
 | `app/` | Python services for image validation, inference, inventory rules, and database access. |
 | `frontend/` | Streamlit entry point and dashboard components. |
-| `model/` | Contains `validate_dataset.py`. Planned model files include `train.py`, `evaluate.py`, the class mapping, and the model manifest. Weight files are stored outside Git. |
+| `model/` | Contains `validate_dataset.py`, `train.py`, `evaluate.py`, the detector settings, and the model manifest. Weight files are stored outside Git. |
 | `dataset/` | Local photos, labels, and data splits. Git ignores this folder. |
 | `notebooks/` | Optional exploration and training notes. Clear generated outputs before sharing a notebook. |
 | `outputs/` | Local predictions, temporary reports, and exports. Git ignores this folder. |
