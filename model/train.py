@@ -3,6 +3,7 @@
 import argparse
 import json
 import platform
+import re
 import time
 
 from model.detector_config import (
@@ -18,7 +19,16 @@ def main():
     parser.add_argument("--trial", action="store_true", help="Run the two-epoch CPU trial.")
     parser.add_argument("--name", help="Choose a new run name under outputs/day3.")
     parser.add_argument("--profile", choices=profiles, help="Use a checked alternative training profile.")
+    parser.add_argument("--dataset", help="Choose an audited local dataset folder under dataset/.")
     args = parser.parse_args()
+    if args.dataset:
+        if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", args.dataset):
+            parser.error("Use lowercase letters, numbers, and hyphens for the dataset folder.")
+        datasets = ROOT / "dataset"
+        chosen = (datasets / args.dataset).resolve()
+        if chosen.parent != datasets or not chosen.is_dir():
+            parser.error("Use an existing folder directly under the local dataset directory.")
+        config["dataset"] = chosen.relative_to(ROOT).as_posix()
 
     pretrained = config["pretrained"]
     weights = ROOT / pretrained["path"]
@@ -55,6 +65,7 @@ def main():
         "hardware": hardware,
         "pretrained": pretrained,
         "classes": config["classes"],
+        "dataset": config["dataset"],
         "data": development_fingerprints(config),
         "parameters": options,
         "profile": args.profile or "standard",

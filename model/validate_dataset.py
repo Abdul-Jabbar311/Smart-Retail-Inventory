@@ -75,7 +75,9 @@ def count_labels(path: Path, image_key: str, counts: list[int], errors: list[str
         counts[class_id] += 1
 
 
-def validate_dataset(root: Path, class_count: int) -> tuple[dict[str, tuple[int, list[int]]], list[str]]:
+def validate_dataset(
+    root: Path, class_count: int, *, development_only: bool = False,
+) -> tuple[dict[str, tuple[int, list[int]]], list[str]]:
     """Return image and per-class box counts by split, and any validation errors."""
     errors: list[str] = []
     groups = read_groups(root / "groups.csv", errors)
@@ -84,7 +86,8 @@ def validate_dataset(root: Path, class_count: int) -> tuple[dict[str, tuple[int,
     matched_images: set[str] = set()
     summaries: dict[str, tuple[int, list[int]]] = {}
 
-    for split in SPLITS:
+    splits = SPLITS[:2] if development_only else SPLITS
+    for split in splits:
         images_dir = root / "images" / split
         labels_dir = root / "labels" / split
         images = sorted(
@@ -150,11 +153,12 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("dataset", type=Path, help="folder containing images, labels and groups.csv")
     parser.add_argument("--class-count", type=int, required=True, help="number of classes in the dataset")
+    parser.add_argument("--development-only", action="store_true", help="check a train/val snapshot")
     args = parser.parse_args(argv)
     if args.class_count < 1:
         parser.error("--class-count must be at least 1")
 
-    summaries, errors = validate_dataset(args.dataset, args.class_count)
+    summaries, errors = validate_dataset(args.dataset, args.class_count, development_only=args.development_only)
     for split, (images, boxes) in summaries.items():
         print(f"{split}: {images} images, boxes by class ID {boxes}")
     for error in errors:

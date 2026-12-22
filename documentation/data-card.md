@@ -216,3 +216,39 @@ The search covered Roboflow, Kaggle, Hugging Face, Wikimedia Commons, Flickr, an
 - **Independence.** Found no exact file or decoded-pixel duplicates across the 71 prepared images and no group shared between splits. A 64-bit difference-hash screen compared new evaluation sources and crops against the original beverage exports and earlier holdouts. No potential near matches were flagged at a distance of three bits or fewer across those comparisons. Different crops from the same original belong to one group.
 - **Local evidence.** `dataset/online-five-brand/data.yaml` declares the class order and image locations. The adjacent `groups.csv` and `provenance.json` record the group, source, license, changes, and source hash for each evaluated image. The local builder is `outputs/build_day2_online_dataset.py`. The validator output is in `outputs/day2-online-final-validator.txt`. Git excludes `dataset/` and `outputs/`.
 - **Limits.** The training set has four real shelf crops, 40 isolated product images, and 12 synthetic compositions. The test covers eight independently sourced scenes, several of which are close crops or show older packaging. Sprite and 7UP each have only one positive group per held-out split. This is a small university pilot. Reliability on full aisles, current Pakistan packaging, and the university's grading targets remain unverified. Set the test aside until the model and settings are frozen.
+
+## Day 3 context training snapshot
+
+The training follow-up uses `dataset/shelf-context-v2/`, a local train-and-validation snapshot. It keeps the original 56 training images and byte-identical copies of the seven validation images and labels. The snapshot has no test directory. The original Day 2 dataset and its held-out test split stay in place.
+
+| Training input | Images | Notes |
+|---|---:|---|
+| Original real shelf, isolated packages, and synthetic images | 56 | Four real shelf crops, 40 isolated package photos, and 12 synthetic images. |
+| Additional positive fridge crops | 3 | Eleven individual units, including Coca-Cola, Fanta, and 7UP. |
+| Additional negative images | 14 | Stocked shelves or displays with none of the target bottles and cans. |
+| New synthetic images | 20 | Labeled packages placed over reviewed train-only retail backgrounds. |
+| **Total** | **93** | **259 boxes across five classes** |
+
+| Class | Original training boxes | Context snapshot boxes | Real positive boxes in context snapshot |
+|---|---:|---:|---:|
+| Coca-Cola | 31 | 48 | 8 |
+| Pepsi | 31 | 54 | 4 |
+| Sprite | 32 | 55 | 6 |
+| Fanta | 33 | 51 | 12 |
+| 7UP | 28 | 51 | 3 |
+
+The negative examples include other beverages and a display of multipack cartons. The labels count identifiable individual units. A carton does not show the separate bottles or cans inside it. The new synthetic images favor Pepsi, Sprite, and 7UP slightly, use the seed 3507, and include only train-side backgrounds and package cutouts. They add varied product sizes and clutter while the real shelf photos provide the more important evidence.
+
+Eleven negatives come from the original training side of the CC BY 4.0 Shelf Recognition export. The photo sources below were previously retrieved under reusable licenses and had not entered the project training or evaluation data. [Shelf Recognition v1](https://universe.roboflow.com/imagerecognition-thisc/products-shelves-recognition/dataset/1) [Source manifest with credits, hashes, and crop coordinates](../model/shelf-context-sources.json)
+
+| Added Flickr source | Training use |
+|---|---|
+| julio.garciah, CC BY 2.0 | One dark fridge crop with Fanta and 7UP. [Photo](https://www.flickr.com/photos/26010466@N07/4411359548) |
+| Glen Bowman, CC BY-SA 2.0 | One domestic fridge crop with four identifiable Fanta bottles. [Photo](https://www.flickr.com/photos/10978503@N00/1469042173) |
+| Elizabeth Albert, CC BY 2.0 | One fridge crop with Fanta and Coca-Cola cans and one view of unrelated bottled drinks from the same capture. [Photo](https://www.flickr.com/photos/41832019@N02/4905999323) |
+| David Jackmanson, CC BY 2.0 | One lemonade shelf negative. [Photo](https://www.flickr.com/photos/djackmanson/50442240266) |
+| Paul L Dineen, CC BY 2.0 | One 7UP multipack display with no individual target units visible. [Photo](https://www.flickr.com/photos/21983356@N00/4419078509) |
+
+The review also fetched 15 examples from the RF100 Soda Bottles upstream training split. All showed the same overhead cooler setup, and the dataset omits Pepsi and 7UP. The Roboflow inventory dataset covers all five brands, but its export was unavailable in this session. Several other Commons candidates could not be retrieved. These sources did not enter the snapshot. [RF100 on Hugging Face](https://huggingface.co/datasets/LibreYOLO/soda-bottles) [Roboflow inventory dataset](https://universe.roboflow.com/iimacapstone/inventory-display-tracking-in-retail-stores-using-computer-vision)
+
+The builder checks new source hashes and capture groups against the original holdout provenance. The development validator checks the 93 training and 7 validation images without scanning a test folder. The two crops from Elizabeth Albert share a training group. No training group crosses into validation. [Reproduction steps](training.md#day-3-performance-follow-up)

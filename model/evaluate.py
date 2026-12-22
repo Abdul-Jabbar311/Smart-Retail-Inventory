@@ -101,7 +101,7 @@ def read_validation(root):
     return images, all_labels
 
 
-def pick_thresholds(model, images, labels, config, predict_options):
+def pick_thresholds(model, images, labels, config, predict_options, operating_point=None):
     validation = config["validation"]
     image_names = [image.name for image in images]
     report = []
@@ -133,8 +133,13 @@ def pick_thresholds(model, images, labels, config, predict_options):
                 "agnostic_nms": across_brands, **stats,
             })
     # Prefer correct localized detections. Use count error to break ties.
-    best = min(report, key=lambda row: (-row["f1"], row["count_mae"],
-                                       -row["confidence"], row["nms_iou"]))
+    if operating_point is None:
+        best = min(report, key=lambda row: (-row["f1"], row["count_mae"],
+                                           -row["confidence"], row["nms_iou"]))
+    else:
+        best = next(row for row in report if (
+            row["confidence"], row["nms_iou"], row["agnostic_nms"]
+        ) == operating_point)
     grid = [{key: value for key, value in row.items() if key != "images"} for row in report]
     return best, grid
 
@@ -143,7 +148,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("training_run", help="Local Day 3 training run containing best.pt.")
     parser.add_argument("--name", help="Choose a new evaluation output folder under outputs/day3.")
+    parser.add_argument("--imgsz", type=int, help="Override the validation input size in pixels.")
+    parser.add_argument(
+        "--operating-point", nargs=3, metavar=("CONF", "IOU", "MODE"),
+        help="Report a specific grid setting. MODE is within-brand or across-brands.",
+    )
     args = parser.parse_args()
+    if args.imgsz is not None and (args.imgsz < 32 or args.imgsz % 32):
+        parser.error("The input size must be a positive multiple of 32.")
     if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", args.training_run):
         parser.error("Use lowercase letters, numbers, and hyphens for the training run.")
     trained = OUTPUTS / args.training_run
@@ -154,10 +166,26 @@ def main():
         parser.error("The checkpoint hash does not match the training record.")
 
     config = read_config()
+    validation = config["validation"]
+    operating_point = None
+    if args.operating_point:
+        confidence, nms_iou, mode = args.operating_point
+        try:
+            operating_point = (float(confidence), float(nms_iou), mode == "across-brands")
+        except ValueError:
+            parser.error("Confidence and overlap must be numbers.")
+        if (mode not in {"within-brand", "across-brands"}
+                or operating_point[0] not in validation["confidence_grid"]
+                or operating_point[1] not in validation["nms_iou_grid"]
+                or operating_point[2] not in validation["agnostic_nms_grid"]):
+            parser.error("Choose a confidence, overlap, and mode from the configured validation grid.")
     fingerprints = development_fingerprints(config)
     if record["data"]["val"] != fingerprints["val"]:
         parser.error("The validation split has changed since training.")
-    run = new_run(args.name or f"validate-{args.training_run}")
+    training = record["parameters"]
+    image_size = args.imgsz if args.imgsz is not None else training["imgsz"]
+    suffix = f"-{image_size}" if args.imgsz is not None else ""
+    run = new_run(args.name or f"validate-{args.training_run}{suffix}")
     data = write_development_yaml(config, run)
     images, labels = read_validation(ROOT / config["dataset"])
     configure_cpu(config["cpu_threads"])
@@ -168,11 +196,9 @@ def main():
     if [model.names[index] for index in range(len(model.names))] != config["classes"]:
         raise ValueError("The trained model labels do not match the five-brand class order.")
 
-    validation = config["validation"]
-    training = config["training"]
     result = model.val(
         data=str(data), split="val", device="cpu",
-        imgsz=training["imgsz"], batch=training["batch"], workers=0,
+        imgsz=image_size, batch=training["batch"], workers=0,
         conf=validation["ap_confidence"], iou=validation["ap_nms_iou"],
         max_det=validation["max_det"], project=str(run), name="metrics",
         verbose=False, plots=False, rect=False,
@@ -194,10 +220,10 @@ def main():
         },
     }
     options = {
-        "device": "cpu", "imgsz": training["imgsz"],
+        "device": "cpu", "imgsz": image_size,
         "max_det": validation["max_det"], "verbose": False, "rect": False,
     }
-    chosen, grid = pick_thresholds(model, images, labels, config, options)
+    chosen, grid = pick_thresholds(model, images, labels, config, options, operating_point)
     annotated = run / "annotated"
     annotated.mkdir()
     for prediction in model.predict(
@@ -213,7 +239,7 @@ def main():
         "classes": config["classes"],
         "images": len(images),
         "labeled_boxes": sum(map(len, labels)),
-        "image_size": training["imgsz"],
+        "image_size": image_size,
         "metrics": metrics,
         "thresholds": chosen,
         "grid": grid,

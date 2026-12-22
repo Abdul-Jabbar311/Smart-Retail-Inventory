@@ -90,7 +90,13 @@ A **weight file** contains what the model learned during training. The planned m
 - **What.** Fine-tuned the five-brand YOLO11n detector on the local Windows CPU. Saved reproducible training and evaluation commands and a versioned counting checkpoint.
 - **Why.** Transfer learning reuses visual features already learned by YOLO. Freezing early layers, using mild training-only changes, and stopping when validation stalls help limit memorization on the small dataset.
 - **How.** Compared a two-epoch baseline, a standard fine-tune, and a head-only fine-tune on the same seven validation images. Selected the standard fine-tune for its better F1 and counting MAE at the chosen cutoff. A fresh CPU process loaded the versioned file and annotated two Fanta units. [Training record and limitations](documentation/training.md#selected-checkpoint-and-limits)
-- **What remains.** The selected model matched 4 of 18 labeled products on validation. The test split remains sealed until Day 6. The expected workflow includes human correction before saving stock counts.
+- **What remains.** The first counting baseline matched 4 of 18 labeled products on validation. The test split remains sealed until Day 6. The expected workflow includes human correction before saving stock counts.
+
+### Day 3 performance review
+
+- **What.** Added a 93-image development snapshot with reviewed fridge crops, real negative scenes, and training-only composites over real shelf backgrounds. The original validation inputs and baseline weights were preserved. [Data sources and label checks](documentation/data-card.md#day-3-context-training-snapshot)
+- **How.** Compared four input sizes on the baseline, then evaluated two runs with the same wider augmentation and lower learning rate. The expanded-data checkpoint uses 416-pixel input and confidence and overlap thresholds of 0.45 for the counting pilot. [Comparison and thresholds](documentation/training.md#follow-up-measurements)
+- **Result.** The counting candidate matched 5 of 18 validation products, up from 4, and reduced false detections from 10 to 8. It still needs human review. The final test split stays reserved for Day 6.
 
 ## 5. Application Pipeline
 

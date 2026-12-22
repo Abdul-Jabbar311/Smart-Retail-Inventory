@@ -4,7 +4,7 @@
 |---|---|---|---|---|
 | 1 | Independent workspace and GitHub | Complete | Isolated workspace and first push to `main` verified. | Continue on Day 2. |
 | 2 | Data and splits | Complete | The five-class dataset passed validation. The reviewed pull request merged to `main`. [Dataset evidence](documentation/data-card.md#verified-online-only-split) [PR #2](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/pull/2) | Continue with the approved Day 3 scope. |
-| 3 | Trained detector | Model verified for the pilot | Reproduced the training and validation configuration and reloaded the selected checkpoint on CPU. [Training record](documentation/training.md) [Issue #3](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/issues/3) | Review the Day 3 pull request. |
+| 3 | Trained detector | Model verified for the pilot | Compared two improvement runs and reloaded the selected v2 checkpoint on CPU. [Follow-up results](documentation/training.md#follow-up-measurements) [Issue #3](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/issues/3) | Review the Day 3 pull request. |
 | 4 | Inventory service | Pending | — | Test snapshots. |
 | 5 | Dashboard | Pending | — | Check the review workflow. |
 | 6 | Evaluation and CI | Pending | — | Freeze the candidate. |
@@ -47,3 +47,10 @@
 - **Training.** The isolated Python 3.11 CPU environment installed the pinned stack and passed `pip check` and the CPU box operation. The YOLO11n trial took 42.85 seconds. The standard and head-only follow-ups stopped at 14 and 19 epochs. [Reproduction steps](documentation/training.md#how-to-reproduce-the-runs)
 - **Selection.** The standard checkpoint had the best F1 and count MAE at its cutoff on seven real validation photos. It matched 4 of 18 labeled products, with 10 false detections and 14 misses. The Day 6 test was excluded from every training and evaluation command. [Measured results](documentation/training.md#measured-results)
 - **Verification.** A fresh CPU process loaded the versioned checkpoint, matched its hash against the backup, and saved a validation annotation. All 16 local tests passed. Weights, dataset files, and training outputs stay outside Git. [Model manifest](model/manifest.json)
+
+## Day 3 performance follow-up
+
+- **Baseline.** Preserved the v1 counting weights and backup and verified their original hash. Recorded the original settings in the [baseline manifest](model/baseline-manifest.json).
+- **Audit.** Found no explicit negatives in the 56-image training set and only four real shelf crops. Reviewed licensed photo sources and prepared a 93-image training snapshot with 14 confirmed negatives. The seven validation files and labels retained their original fingerprint. No final test image or label was opened. [Data and source review](documentation/data-card.md#day-3-context-training-snapshot)
+- **Comparison.** Two training runs tested the augmentation profile on the original and expanded training sets. Evaluated confidence and input size without opening the final test. The selected 416-pixel v2 model matched 5 of 18 validation products, with 8 extra boxes and 13 misses. Counting MAE improved from 0.457 to 0.429. Both v1 and v2 weights stay local. [Measured results](documentation/training.md#follow-up-measurements)
+- **Verification.** The development validator reported 93 training images and 7 validation images. All 17 local tests passed. A fresh CPU process loaded the selected v2 checkpoint, checked the backup hash, and annotated a validation photo. [Current manifest](model/manifest.json) [Draft PR #4](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/pull/4)

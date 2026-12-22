@@ -35,6 +35,20 @@
     "close_mosaic": 0
   },
   "training_profiles": {
+    "shelf-context": {
+      "epochs": 24,
+      "patience": 7,
+      "lr0": 0.0006,
+      "degrees": 4.0,
+      "translate": 0.12,
+      "scale": 0.35,
+      "hsv_h": 0.002,
+      "hsv_s": 0.25,
+      "hsv_v": 0.35,
+      "perspective": 0.0003,
+      "mosaic": 0.2,
+      "close_mosaic": 5
+    },
     "head-only": {
       "epochs": 24,
       "patience": 6,

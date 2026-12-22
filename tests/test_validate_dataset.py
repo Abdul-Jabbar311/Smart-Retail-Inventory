@@ -101,3 +101,22 @@ def test_group_manifest_must_match_images(sample_dataset: Path):
     _, errors = validate_dataset(sample_dataset, 3)
     assert "train/shelf.png: missing capture group" in errors
     assert "groups.csv: no matching image for train/other.png" in errors
+
+
+def test_development_snapshot_never_reads_test_paths(sample_dataset: Path, monkeypatch):
+    manifest = sample_dataset / "groups.csv"
+    lines = manifest.read_text(encoding="utf-8").splitlines()
+    manifest.write_text("\n".join(line for line in lines if not line.startswith("test/")) + "\n")
+
+    original_rglob = Path.rglob
+
+    def only_development_paths(path, pattern):
+        if path.name == "test":
+            pytest.fail("The development validator accessed the test split.")
+        return original_rglob(path, pattern)
+
+    monkeypatch.setattr(Path, "rglob", only_development_paths)
+    summary, errors = validate_dataset(sample_dataset, 3, development_only=True)
+
+    assert errors == []
+    assert summary == {"train": (1, [1, 1, 1]), "val": (1, [1, 1, 1])}

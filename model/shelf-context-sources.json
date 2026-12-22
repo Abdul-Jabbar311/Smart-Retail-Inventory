@@ -1,0 +1,333 @@
+{
+  "seed": 3507,
+  "compositions": 20,
+  "examples": [
+    {
+      "name": "archive-negative-01",
+      "source": "dataset/products-shelves-recognition-v1-export/train/images/4_jpeg.rf.9d9d4cb139996b8f7842bbe1a6c3abaa.jpg",
+      "author": "imagerecognition-thisc",
+      "url": "https://universe.roboflow.com/imagerecognition-thisc/products-shelves-recognition/dataset/1",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "sha256": "34bbdbae5831b0c1ea49bed1328aa70afe6655af5853545d88550c6b848c5a0d",
+      "group": "shelf-neg-4_jpeg",
+      "boxes": [],
+      "background": true
+    },
+    {
+      "name": "archive-negative-07",
+      "source": "dataset/products-shelves-recognition-v1-export/train/images/8_jpg.rf.599cbfa36918f2a641239e41985c0582.jpg",
+      "author": "imagerecognition-thisc",
+      "url": "https://universe.roboflow.com/imagerecognition-thisc/products-shelves-recognition/dataset/1",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "sha256": "95d013c9f7ae3547b7679aeb283f2847a91413f70e1e2b0ce596b9befaeaa0e3",
+      "group": "shelf-neg-8_jpg",
+      "boxes": [],
+      "background": true
+    },
+    {
+      "name": "archive-negative-11",
+      "source": "dataset/products-shelves-recognition-v1-export/train/images/8-1-_jpg.rf.a3ba5522168ce621d82642849dc5c29d.jpg",
+      "author": "imagerecognition-thisc",
+      "url": "https://universe.roboflow.com/imagerecognition-thisc/products-shelves-recognition/dataset/1",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "sha256": "e5879c20ce58a0181a32c1aaeef1b09378bebbae7b98425e0835687f3d56f4aa",
+      "group": "shelf-neg-8-1-_jpg",
+      "boxes": [],
+      "background": true
+    },
+    {
+      "name": "archive-negative-12",
+      "source": "dataset/products-shelves-recognition-v1-export/train/images/9w8ewe7237_duplicate_3_jpeg.rf.6a372371b40a863909f6526a496b3e64.jpg",
+      "author": "imagerecognition-thisc",
+      "url": "https://universe.roboflow.com/imagerecognition-thisc/products-shelves-recognition/dataset/1",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "sha256": "dd67cef47cbed17c037b388a1d47cef508afbb54e46a1c4b4f1f0be039ad7fde",
+      "group": "shelf-neg-9w8ewe7237_jpeg",
+      "boxes": [],
+      "background": true
+    },
+    {
+      "name": "archive-negative-15",
+      "source": "dataset/products-shelves-recognition-v1-export/train/images/5-2-_jpg.rf.750bb8e85b2e2bcfd6a0b3768efc72fc.jpg",
+      "author": "imagerecognition-thisc",
+      "url": "https://universe.roboflow.com/imagerecognition-thisc/products-shelves-recognition/dataset/1",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "sha256": "7c21f3064b6d4116802e436fe875974d53376d10a4d8d60816ff7d926a42b9af",
+      "group": "shelf-neg-5-2-_jpg",
+      "boxes": [],
+      "background": true
+    },
+    {
+      "name": "archive-negative-17",
+      "source": "dataset/products-shelves-recognition-v1-export/train/images/Screenshot_2024-01-28-20-45-59-57_99c04817c0de5652397fc8b56c3b3817_jpg.rf.0ecc7121ff3e85ff99f79c59871f69af.jpg",
+      "author": "imagerecognition-thisc",
+      "url": "https://universe.roboflow.com/imagerecognition-thisc/products-shelves-recognition/dataset/1",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "sha256": "cad43b647b660486ca5b2b6cf7252c7f6e22870af66b1b4634f17598ddd7ca67",
+      "group": "shelf-neg-screenshot_2024-01-28-20-45-59-57_99c04817c0de5652397fc8b56c3b3817_jpg",
+      "boxes": [],
+      "background": true
+    },
+    {
+      "name": "archive-negative-23",
+      "source": "dataset/products-shelves-recognition-v1-export/train/images/dd_jpeg.rf.8a16fb57dafba86b9274c4bb493896ca.jpg",
+      "author": "imagerecognition-thisc",
+      "url": "https://universe.roboflow.com/imagerecognition-thisc/products-shelves-recognition/dataset/1",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "sha256": "ad4951ce3a7f2e8964bc02a3c9dc2b5f47271aabeb422ecc3a67da7e3ce0023f",
+      "group": "shelf-neg-dd_jpeg",
+      "boxes": [],
+      "background": true
+    },
+    {
+      "name": "archive-negative-24",
+      "source": "dataset/products-shelves-recognition-v1-export/train/images/12-2-_jpeg.rf.841e9605b34d6c5115953408fe5c1f2a.jpg",
+      "author": "imagerecognition-thisc",
+      "url": "https://universe.roboflow.com/imagerecognition-thisc/products-shelves-recognition/dataset/1",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "sha256": "9f4f3d4b63ca0bc26b8133095f8c4da67eed2e22900882defff2bf8c059bf778",
+      "group": "shelf-neg-12-2-_jpeg",
+      "boxes": [],
+      "background": true
+    },
+    {
+      "name": "archive-negative-29",
+      "source": "dataset/products-shelves-recognition-v1-export/train/images/6_jpeg.rf.a5cdc9d2c990ab826a5d0c5bf176530f.jpg",
+      "author": "imagerecognition-thisc",
+      "url": "https://universe.roboflow.com/imagerecognition-thisc/products-shelves-recognition/dataset/1",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "sha256": "d687f5b2bc8e8269bce4c314a982bd8b7c49141e30e0b01c875147b4590cd44b",
+      "group": "shelf-neg-6_jpeg",
+      "boxes": [],
+      "background": true
+    },
+    {
+      "name": "archive-negative-30",
+      "source": "dataset/products-shelves-recognition-v1-export/train/images/6-1-_jpeg.rf.1cd632822e55107e74a2543ab5043085.jpg",
+      "author": "imagerecognition-thisc",
+      "url": "https://universe.roboflow.com/imagerecognition-thisc/products-shelves-recognition/dataset/1",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "sha256": "d5a1c9d73113555a999a568c58eede0bc0728e013bb738fa4081b498226732c1",
+      "group": "shelf-neg-6-1-_jpeg",
+      "boxes": [],
+      "background": true
+    },
+    {
+      "name": "archive-negative-32",
+      "source": "dataset/products-shelves-recognition-v1-export/train/images/4_jpg.rf.4fa2bb7aadbff1387ad110c2650a32fb.jpg",
+      "author": "imagerecognition-thisc",
+      "url": "https://universe.roboflow.com/imagerecognition-thisc/products-shelves-recognition/dataset/1",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "sha256": "724fa2da42a3cabf12ac7b5cc705b607afa609704007bb86e680ea9591606481",
+      "group": "shelf-neg-4_jpg",
+      "boxes": [],
+      "background": true
+    },
+    {
+      "name": "door-fanta-seven-up",
+      "source": "outputs/online-only-sources/flickr-fridge-fanta.jpg",
+      "url": "https://www.flickr.com/photos/26010466@N07/4411359548",
+      "license": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "julio.garciah",
+      "sha256": "27fcdce257c7f79ccaddd917ad841a991f55da936f686bf1d7ecf67ac836bd18",
+      "group": "training-flickr-fridge-fanta",
+      "size": [
+        600,
+        900
+      ],
+      "crop": [
+        267,
+        617,
+        514,
+        768
+      ],
+      "boxes": [
+        [
+          4,
+          286,
+          625,
+          380,
+          768
+        ],
+        [
+          3,
+          416,
+          619,
+          504,
+          768
+        ]
+      ],
+      "background": false
+    },
+    {
+      "name": "hotel-fridge-fanta",
+      "source": "outputs/online-only-sources/flickr-hotel-fanta.jpg",
+      "url": "https://www.flickr.com/photos/10978503@N00/1469042173",
+      "license": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "author": "Glen Bowman",
+      "sha256": "846df985f661762ece6b7a06b21a131575c6af7fb0946fcc77a39a2b921224b9",
+      "group": "training-flickr-hotel-fanta",
+      "size": [
+        675,
+        900
+      ],
+      "crop": [
+        92,
+        462,
+        385,
+        560
+      ],
+      "boxes": [
+        [
+          3,
+          94,
+          476,
+          169,
+          556
+        ],
+        [
+          3,
+          157,
+          477,
+          240,
+          557
+        ],
+        [
+          3,
+          225,
+          473,
+          313,
+          557
+        ],
+        [
+          3,
+          296,
+          468,
+          381,
+          557
+        ]
+      ],
+      "background": false
+    },
+    {
+      "name": "fridge-coke-and-fanta",
+      "source": "outputs/online-only-sources/flickr-beach-fridge.jpg",
+      "url": "https://www.flickr.com/photos/41832019@N02/4905999323",
+      "license": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Elizabeth Albert",
+      "sha256": "25756fee9e6172a1e6fa5c30768070dad4df5ef5c08532e45d1dc2ee51a4e342",
+      "group": "training-flickr-beach-fridge",
+      "size": [
+        1152,
+        771
+      ],
+      "crop": [
+        487,
+        422,
+        1108,
+        743
+      ],
+      "boxes": [
+        [
+          3,
+          491,
+          427,
+          616,
+          646
+        ],
+        [
+          0,
+          611,
+          446,
+          738,
+          678
+        ],
+        [
+          0,
+          729,
+          460,
+          868,
+          699
+        ],
+        [
+          0,
+          867,
+          451,
+          990,
+          709
+        ],
+        [
+          0,
+          966,
+          482,
+          1106,
+          737
+        ]
+      ],
+      "background": false
+    },
+    {
+      "name": "fridge-yoohoo-negative",
+      "source": "outputs/online-only-sources/flickr-beach-fridge.jpg",
+      "url": "https://www.flickr.com/photos/41832019@N02/4905999323",
+      "license": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Elizabeth Albert",
+      "sha256": "25756fee9e6172a1e6fa5c30768070dad4df5ef5c08532e45d1dc2ee51a4e342",
+      "group": "training-flickr-beach-fridge",
+      "size": [
+        1152,
+        771
+      ],
+      "crop": [
+        12,
+        148,
+        473,
+        495
+      ],
+      "boxes": [],
+      "background": true
+    },
+    {
+      "name": "lemonade-shelf-negative",
+      "source": "outputs/online-beverage-review/flickr-facedup.jpg",
+      "url": "https://www.flickr.com/photos/djackmanson/50442240266",
+      "license": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "caspiajackmanson",
+      "sha256": "b2f03d379dbadb60e54a6bae6ea7c95931d3306d2532704e2f7ecaed283da2ef",
+      "group": "training-flickr-facedup",
+      "size": [
+        547,
+        1024
+      ],
+      "crop": [
+        359,
+        347,
+        547,
+        630
+      ],
+      "boxes": [],
+      "background": true
+    },
+    {
+      "name": "multipack-display-negative",
+      "source": "outputs/online-only-sources/flickr-valentine.jpg",
+      "url": "https://www.flickr.com/photos/21983356@N00/4419078509",
+      "license": "https://creativecommons.org/licenses/by/2.0/",
+      "author": "Paul L Dineen",
+      "sha256": "6b70c58a449551dc2919d2f4f2cb844b8f134ac48dff8495aa82a731fe061846",
+      "group": "training-flickr-valentine",
+      "size": [
+        1152,
+        848
+      ],
+      "crop": [
+        239,
+        104,
+        735,
+        526
+      ],
+      "boxes": [],
+      "background": false
+    }
+  ]
+}
