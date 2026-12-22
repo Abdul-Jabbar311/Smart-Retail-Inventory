@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "model_id": "retail-yolo11n-count-v2",
+  "task": "detect",
+  "checkpoint": {
+    "path": "weights/day3/retail-yolo11n-count-v2.pt",
+    "backup": "weights/day3/backup/retail-yolo11n-count-v2.pt",
+    "sha256": "92f3037b422d9efb7d6048e9593acd7b8aa8cd3830d0387bc4ba340546f6b05f",
+    "bytes": 5475162,
+    "source": "local Day 3 context-data training run",
+    "license": "AGPL-3.0"
+  },
+  "pretrained": {
+    "path": "weights/day3/yolo11n.pt",
+    "source": "https://github.com/ultralytics/assets/releases/download/v8.3.0/yolo11n.pt",
+    "sha256": "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1",
+    "license": "AGPL-3.0"
+  },
+  "classes": [
+    "Coca-Cola",
+    "Pepsi",
+    "Sprite",
+    "Fanta",
+    "7UP"
+  ],
+  "runtime": {
+    "python": "3.11.18",
+    "torch": "2.12.0+cpu",
+    "torchvision": "0.27.0+cpu",
+    "ultralytics": "8.4.251",
+    "device": "cpu",
+    "cpu_threads": 4
+  },
+  "inference": {
+    "imgsz": 416,
+    "rect": false,
+    "confidence": 0.45,
+    "nms_iou": 0.45,
+    "agnostic_nms": true,
+    "max_det": 100
+  },
+  "validation": {
+    "images": 7,
+    "labels": 18,
+    "split_sha256": "b273538ddf99f54a08fea7e29159dacb9cc2adb84b090a0c2d46f10e62e00bdf",
+    "map50": 0.4897922501387848,
+    "map50_95": 0.22002172509478551,
+    "selection": "best F1 among the reviewed settings that improved matches without increasing false detections or count error relative to v1",
+    "operating_point": {
+      "precision": 0.38461538461538464,
+      "recall": 0.2777777777777778,
+      "f1": 0.3225806451612903,
+      "count_mae": 0.42857142857142855,
+      "correct_boxes": 5,
+      "false_positives": 8,
+      "missed_boxes": 13
+    }
+  },
+  "baseline_manifest": "model/baseline-manifest.json",
+  "training": {
+    "dataset": "dataset/shelf-context-v2",
+    "profile": "shelf-context",
+    "input_fingerprint": "1c156b40031e9299a2c1e601b28662153874888c9ec553d05636c7e29e4df547"
+  }
+}
