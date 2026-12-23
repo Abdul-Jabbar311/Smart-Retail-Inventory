@@ -1,0 +1,3 @@
+# Lightweight runtime shared by the backend and CI tests.
+Pillow==13.0.0
+SQLAlchemy==2.0.59

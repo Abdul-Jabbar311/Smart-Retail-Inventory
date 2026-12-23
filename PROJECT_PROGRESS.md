@@ -4,10 +4,10 @@
 |---|---|---|---|---|
 | 1 | Independent workspace and GitHub | Complete | Isolated workspace and first push to `main` verified. | Continue on Day 2. |
 | 2 | Data and splits | Complete | The five-class dataset passed validation. The reviewed pull request merged to `main`. [Dataset evidence](documentation/data-card.md#verified-online-only-split) [PR #2](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/pull/2) | Continue with the approved Day 3 scope. |
-| 3 | Trained detector | Model verified for the pilot | Compared two improvement runs and reloaded the selected v2 checkpoint on CPU. [Follow-up results](documentation/training.md#follow-up-measurements) [Issue #3](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/issues/3) | Review the Day 3 pull request. |
-| 4 | Inventory service | Pending | — | Test snapshots. |
+| 3 | Trained detector | Complete | Compared two improvement runs and reloaded the selected v2 checkpoint on CPU. [Follow-up results](documentation/training.md#follow-up-measurements) [Issue #3](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/issues/3) | Approved and merged. [PR #4](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/pull/4) |
+| 4 | Inventory service | Backend verified for review | 53 local tests, a CPU model swap, and a SQLite restart smoke test passed. [Backend evidence](documentation/backend.md#verified-results) [Issue #5](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/issues/5) | Review the Day 4 pull request. |
 | 5 | Dashboard | Pending | — | Check the review workflow. |
-| 6 | Evaluation and CI | Pending | — | Freeze the candidate. |
+| 6 | Evaluation and CI | Pending | Additional data collection, retraining, and performance comparison are pending. | Freeze the candidate before opening the final test. |
 | 7 | Online deployment | Pending | — | Verify hosting. |
 | 8 | Release and viva | Pending | — | Rehearse submission. |
 
@@ -54,3 +54,10 @@
 - **Audit.** Found no explicit negatives in the 56-image training set and only four real shelf crops. Reviewed licensed photo sources and prepared a 93-image training snapshot with 14 confirmed negatives. The seven validation files and labels retained their original fingerprint. No final test image or label was opened. [Data and source review](documentation/data-card.md#day-3-context-training-snapshot)
 - **Comparison.** Two training runs tested the augmentation profile on the original and expanded training sets. Evaluated confidence and input size without opening the final test. The selected 416-pixel v2 model matched 5 of 18 validation products, with 8 extra boxes and 13 misses. Counting MAE improved from 0.457 to 0.429. Both v1 and v2 weights stay local. [Measured results](documentation/training.md#follow-up-measurements)
 - **Verification.** The development validator reported 93 training images and 7 validation images. All 17 local tests passed. A fresh CPU process loaded the selected v2 checkpoint, checked the backup hash, and annotated a validation photo. [Current manifest](model/manifest.json) [Draft PR #4](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/pull/4)
+
+## Day 4 handoff
+
+- **Baseline.** The approved Day 3 pull request merged into `main` at `e0cda55502f20dc068865326f8475161bc82b634`. Created `day-04/inventory` and the tracking issue. The verified v2 checkpoint and the v1 baseline stayed outside Git. [Day 3 PR #4](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/pull/4) [Day 4 issue #5](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/issues/5)
+- **Implementation.** Added image checks, five-brand inference, review and correction, transaction-backed snapshots, stock status, and history. Pinned Pillow and SQLAlchemy for backend tests and carried the approved CPU model packages into runtime requirements. [File guide](documentation/backend.md#files-and-responsibilities)
+- **Verification.** All 53 automated tests and both dependency checks passed locally. The real model smoke saved a corrected scan once and verified persistence after reopening SQLite. Switching from v1 to v2 required only a different manifest. The initial inventory database contains one seeded shelf and no approved scans. [Evidence](documentation/backend.md#verified-results)
+- **Scope.** The final test split remains reserved. Further dataset collection, retraining, and model improvements are pending on Day 6. The frontend is pending on Day 5.
