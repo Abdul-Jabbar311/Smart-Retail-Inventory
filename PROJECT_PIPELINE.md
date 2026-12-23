@@ -102,7 +102,7 @@ A **weight file** contains what the model learned during training. The planned m
 
 | Part | What and why | Implementation or next step |
 |---|---|---|
-| Frontend | Gives the shopkeeper one place to upload, review, and report. | `frontend/streamlit_app.py` will show the shelf selector, original and annotated images, confidence scores, editable counts, and a confirmation action. |
+| Frontend | Gives the shopkeeper one place to upload, review, and report. | `frontend/streamlit_app.py` shows the shelf selector, original and annotated images, confidence scores, editable counts, and a confirmation action. |
 | Backend | Keeps file checks and stock rules consistent across the interface and tests. | Python services in `app/` validate JPEG and PNG files, reject invalid or oversized uploads, correct image orientation, and enforce inventory rules. |
 | Model integration | Turns the approved detector into an application component. | `app/inference.py` loads the verified model once for reuse, runs CPU predictions, and returns class, score, box, and per-product count. Uploaded images stay isolated from other user sessions. |
 | Database | Saves inventory records and retains scan history. | `app/storage.py` stores products, shelf assignments, thresholds, scan IDs, timestamps, model versions, predicted counts, and approved counts. Raw photos are temporary by default. |
@@ -127,6 +127,13 @@ Each scan is a fresh snapshot of the shelf. The database retains the original pr
 - **Why.** Human approval protects stock from model mistakes. Separate predicted and approved counts preserve evidence for evaluation. A unique scan ID and one transaction protect inventory from retries and partial writes.
 - **How.** Prepare a pending review with a validated photo and a versioned prediction. Confirm whole counts for every product. The newest approved snapshot drives stock and alerts while earlier snapshots stay in history. A compatible model uses the same detector interface and product IDs. [Backend guide and verification](documentation/backend.md)
 - **Day 6 pending.** Collect more independent permission-cleared shelf images, retrain candidate detectors, and compare performance. Freeze the chosen checkpoint and thresholds before opening the final test split.
+
+### Day 5 frontend dashboard
+
+- **What.** Built Overview, Scan shelf, and History in Streamlit. The Overview uses approved SQLite counts. Review and history display the predicted and approved counts in separate fields.
+- **Why.** The reviewer needs to see what the model detected, fix errors, and check the saved stock without opening SQL or Python.
+- **How.** The dashboard reuses the existing inference, review, and storage services. Streamlit keeps the pending photo and review in session state and caches the detector service. Pillow draws preview boxes, Altair charts approved stock, and Python's CSV library exports a selected approved scan. The 60% review flag helps the reviewer find uncertain boxes and leaves the manifest's detection cutoff unchanged. [Dashboard workflow and file guide](documentation/dashboard.md)
+- **Day 6 pending.** Additional online data collection, retraining, and final test evaluation will follow the approved roadmap.
 
 ## 6. System Architecture
 

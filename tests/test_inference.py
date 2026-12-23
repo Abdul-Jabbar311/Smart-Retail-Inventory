@@ -86,6 +86,19 @@ def test_upload_byte_and_pixel_limits(monkeypatch):
     assert detector.calls == []
 
 
+def test_decoder_handles_corrupt_png_after_pillow_open_is_patched(monkeypatch):
+    valid = upload()
+
+    def optional_plugin_fallback(*args, **kwargs):
+        raise ModuleNotFoundError("Optional HEIF decoder")
+
+    monkeypatch.setattr(Image, "open", optional_plugin_fallback)
+    with inference.decode_image(valid) as image:
+        assert image.size == (10, 12)
+    with pytest.raises(InvalidImage, match="readable JPEG or PNG"):
+        inference.decode_image(valid[:30])
+
+
 @pytest.mark.parametrize("bad_box", [
     Detection("unknown-product", .6, (0, 0, 3, 3)),
     Detection("pepsi", float("nan"), (0, 0, 3, 3)),
