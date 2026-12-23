@@ -6,17 +6,30 @@ toolbarMode = "minimal"
 
 [server]
 maxUploadSize = 10
+enableStaticServing = true
 
 [theme]
 base = "light"
-primaryColor = "#4B51CA"
-backgroundColor = "#F3F5FA"
+primaryColor = "#08745A"
+backgroundColor = "#F4F6F5"
 secondaryBackgroundColor = "#FFFFFF"
-textColor = "#17213C"
-font = "sans serif"
+textColor = "#172421"
+borderColor = "#DCE4E0"
+baseRadius = "8px"
+buttonRadius = "7px"
+font = "Inter"
+headingFont = "Inter"
+baseFontSize = 14
+
+[[theme.fontFaces]]
+family = "Inter"
+url = "app/static/InterVariable.woff2"
+weight = "100 900"
+style = "normal"
 
 [theme.sidebar]
-backgroundColor = "#151C36"
-secondaryBackgroundColor = "#263052"
-textColor = "#EDF0FE"
-primaryColor = "#B5B9FF"
+backgroundColor = "#142129"
+secondaryBackgroundColor = "#20323A"
+textColor = "#EDF4F1"
+primaryColor = "#86D1B6"
+borderColor = "#2A3A42"

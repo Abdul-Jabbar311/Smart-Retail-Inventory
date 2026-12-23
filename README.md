@@ -22,7 +22,7 @@ From the project folder in the prepared Windows workspace, run the following com
 .\outputs\day3\venv\Scripts\python.exe -m streamlit run frontend\streamlit_app.py --server.address 127.0.0.1 --server.port 8501 --server.headless true
 ```
 
-Open [http://127.0.0.1:8501](http://127.0.0.1:8501) in your browser. Start with **Scan shelf**, upload a JPEG or PNG, and correct any AI counts before confirming. **Overview** shows approved quantities and alerts. Use **History** to open an approved scan and download its CSV.
+Open [http://127.0.0.1:8501](http://127.0.0.1:8501) in your browser. Start with **Scan Shelf**, upload a JPEG or PNG, and correct any AI counts before confirming. **Dashboard** shows approved quantities and alerts, and **Inventory** lets you search and filter stock. Compare predictions and approved counts in **Scan History**, then download a CSV from **Reports**.
 
 A fresh Python 3.11 environment can install the runtime with `python -m pip install -r requirements.txt`. The detector also needs the local checkpoint specified by [the model manifest](model/manifest.json). SQLite creates a local database on first launch. See the [dashboard guide](documentation/dashboard.md) for a manual check and the file guide.
 
@@ -36,4 +36,4 @@ Day 3 trained a lightweight YOLO11n detector on the local CPU. The selected chec
 
 Day 4 added local image inference, reviewed inventory counts, SQLite snapshots, and backend tests. [Backend setup, verification, and viva notes](documentation/backend.md)
 
-Day 5 added the Streamlit dashboard for approved counts, photo review, scan history, and CSV exports. [Dashboard setup and walkthrough](documentation/dashboard.md)
+Day 5 added the five-page Streamlit workspace for stock, photo review, inventory search, scan history, and CSV exports. [Dashboard setup and walkthrough](documentation/dashboard.md)
