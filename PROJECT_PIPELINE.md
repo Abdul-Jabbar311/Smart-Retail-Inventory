@@ -135,6 +135,10 @@ Each scan is a fresh snapshot of the shelf. The database retains the original pr
 - **How.** Streamlit provides page routes and keeps the pending photo and review in session state. Reusable CSS and HTML components style the navigation, responsive tables, and status badges. The UI keeps the existing detector, Pillow previews, approval service, SQLite storage, Altair chart, and CSV serializer. The 60% review flag helps the reviewer find uncertain boxes and leaves the manifest's detection cutoff unchanged. [Dashboard workflow and file guide](documentation/dashboard.md)
 - **Day 6 pending.** Additional online data collection, retraining, and final test evaluation will follow the approved roadmap.
 
+### Day 6 crowded-shelf development
+
+The study added permission-cleared shelf scenes and same-scene training crops. It compared 416, 640, 960, and 1280 inputs and overlapping SAHI slices with the original and retrained detector weights. On the crowded development set, the selected recipe matched 64 of 109 products and reached 3.16 count MAE. The independent final test remains pending. [Day 6 evaluation](documentation/evaluation.md)
+
 ## 6. System Architecture
 
 Model development happens before the application uses the detector. The approved model and its manifest connect the two parts. Inside the running app, Streamlit calls Python services for predictions, stock rules, and storage. The storage service uses SQLite locally and PostgreSQL in the hosted environment.

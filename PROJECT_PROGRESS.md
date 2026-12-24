@@ -7,7 +7,7 @@
 | 3 | Trained detector | Complete | Compared two improvement runs and reloaded the selected v2 checkpoint on CPU. [Follow-up results](documentation/training.md#follow-up-measurements) [Issue #3](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/issues/3) | Approved and merged. [PR #4](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/pull/4) |
 | 4 | Inventory service | Complete | 53 local tests, a CPU model swap, and a SQLite restart smoke test passed. [Backend evidence](documentation/backend.md#verified-results) [Issue #5](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/issues/5) | Approved and merged. [PR #6](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/pull/6) |
 | 5 | Dashboard | Complete, awaiting PR review | 56 local tests and the five-page desktop and phone Chrome checks passed. [Dashboard results](documentation/dashboard.md#verified-results) [Issue #7](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/issues/7) | Review the Day 5 branch before Day 6. |
-| 6 | Evaluation and CI | Pending | Additional data collection, retraining, and performance comparison are pending. | Freeze the candidate before opening the final test. |
+| 6 | Evaluation and CI | In Progress | Crowded-shelf development comparison recorded in `documentation/evaluation.md`. | Resolve brand-level misses and the original-validation regression before freezing a candidate. Final test and deployment rehearsal remain pending. |
 | 7 | Online deployment | Pending | — | Verify hosting. |
 | 8 | Release and viva | Pending | — | Rehearse submission. |
 
@@ -74,3 +74,10 @@
 - **Design.** Extended the existing Day 5 branch with Dashboard, Scan Shelf, Inventory, Scan History, and Reports. A shared sidebar and shelf toolbar connect the pages. A local Inter font, compact white panels, written stock badges, and mobile-friendly tables provide consistent presentation.
 - **Verification.** Visually inspected five desktop and five phone views in Chrome at 1440 and 390 pixels. Adjusted mobile table columns and approval labels after review. Verified keyboard activation of the phone sidebar, product search, stock filtering, and the scan-to-CSV workflow. The SQLite check found exactly two approved scans and five CSV rows matching the selected scan. All 56 automated tests and the runtime dependency check passed. [Design verification](documentation/dashboard.md#interface-verification)
 - **Review.** The detector, approval rules, database schema, and CSV format stay with the existing Day 5 services. [Draft PR #8](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/pull/8)
+
+## Day 6 crowded-shelf development
+
+- Visually reviewed and labeled 17 additional shelf photos. Added 12 training photos and 25 training crops, with five crowded development photos held separate from training.
+- Compared the current model with retrained YOLO11n and YOLO11s at multiple input sizes and with SAHI. The selected development recipe matched 64 of 109 units and reduced count MAE from 4.44 to 3.16.
+- On the original seven development photos, the same recipe had count MAE 1.000. The original detector had count MAE 0.429.
+- The independent project test split is pending. The current application configuration and detector remain in service.
