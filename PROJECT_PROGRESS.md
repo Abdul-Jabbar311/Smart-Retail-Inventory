@@ -89,3 +89,11 @@
 - [Day 6 issue #9](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/issues/9)
 - Fixed an empty-box inference failure and verified that the same crowded shelf photo reaches quantity review in Chromium. The live checkpoint hash still matches the previous version.
 - [Balanced validation evidence](documentation/balanced-evaluation.md#shared-validation-results)
+
+## Day 6 data-focused follow-up
+
+- Audited all 115 prior training files. Added 15 reviewed shelf photos or crops from 12 source groups. After quarantining three inherited views and correcting two rows, the reviewed snapshot has 127 images and 884 boxes.
+- Compared both transfer-learning runs with two fixed operating points and measured generic bottle proposals and crop classification. The existing YOLO11n remains active because every candidate fell short of the development gate.
+- Chromium verified two real development uploads, review, stock update, scan history, CSV export, and cancellation in an isolated database.
+- [Day 6 issue #9](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/issues/9) [Draft PR #10](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/pull/10)
+- [Data-focused evaluation](documentation/data-focused-evaluation.md#results-on-the-unchanged-development-photos)

@@ -28,6 +28,8 @@ A fresh Python 3.11 environment can install the runtime with `python -m pip inst
 
 The [Day 6 model comparison](documentation/balanced-evaluation.md) records five-brand label coverage, the licensed shelf sources, and performance on the original and crowded development photos.
 
+The [data-focused follow-up](documentation/data-focused-evaluation.md) compares a reviewed expansion of those training scenes and a two-stage bottle-and-brand prototype on the same development photos.
+
 ## Development progress
 
 Day 1 setup is complete. The isolated development environment and the first push to `main` were verified. See the [eight-day roadmap](Reference/AGENTS.md) for the planned work and the [progress log](PROJECT_PROGRESS.md) for the baseline commit and verification details.

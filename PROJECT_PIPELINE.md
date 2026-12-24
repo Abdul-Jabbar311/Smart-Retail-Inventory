@@ -143,6 +143,10 @@ The study added permission-cleared shelf scenes and same-scene training crops. I
 
 The follow-up retained the original training examples and limited repeated crowded crops. It added five reviewed training scenes, corrected brand labels in a copy of crowded validation, and compared five-brand detection on both development sets. No candidate passed the combined validation checks, so the current dashboard detector stays active. [Balanced evaluation](documentation/balanced-evaluation.md)
 
+#### Data-focused detector comparison
+
+Expanded the training data and corrected inherited brand labels in a reviewed 127-photo snapshot. Compared both YOLO11 models at the fixed dashboard and crowded reference settings. The crop-classifier experiment measured both localization and brand errors. The existing YOLO11n remains active because every candidate fell short of the development gate. [Data-focused evaluation](documentation/data-focused-evaluation.md)
+
 ## 6. System Architecture
 
 Model development happens before the application uses the detector. The approved model and its manifest connect the two parts. Inside the running app, Streamlit calls Python services for predictions, stock rules, and storage. The storage service uses SQLite locally and PostgreSQL in the hosted environment.
