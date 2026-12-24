@@ -139,6 +139,10 @@ Each scan is a fresh snapshot of the shelf. The database retains the original pr
 
 The study added permission-cleared shelf scenes and same-scene training crops. It compared 416, 640, 960, and 1280 inputs and overlapping SAHI slices with the original and retrained detector weights. On the crowded development set, the selected recipe matched 64 of 109 products and reached 3.16 count MAE. The independent final test remains pending. [Day 6 evaluation](documentation/evaluation.md)
 
+#### Balanced five-brand follow-up
+
+The follow-up retained the original training examples and limited repeated crowded crops. It added five reviewed training scenes, corrected brand labels in a copy of crowded validation, and compared five-brand detection on both development sets. No candidate passed the combined validation checks, so the current dashboard detector stays active. [Balanced evaluation](documentation/balanced-evaluation.md)
+
 ## 6. System Architecture
 
 Model development happens before the application uses the detector. The approved model and its manifest connect the two parts. Inside the running app, Streamlit calls Python services for predictions, stock rules, and storage. The storage service uses SQLite locally and PostgreSQL in the hosted environment.

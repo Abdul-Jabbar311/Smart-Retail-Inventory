@@ -13,7 +13,7 @@ from time import perf_counter
 from PIL import Image
 
 from model import detector_config
-from model.detector_config import configure_cpu, digest, read_config
+from model.detector_config import configure_cpu, digest, is_empty_box, read_config
 from model.evaluate import Detection, intersection_over_union, read_validation, score_counts
 
 CONFIDENCES = (0.05, 0.10, 0.20, 0.30, 0.45)
@@ -25,6 +25,7 @@ def model_results(result):
         Detection(int(class_id), tuple(box), float(score))
         for box, class_id, score in zip(result.boxes.xyxy.tolist(), result.boxes.cls.tolist(),
                                        result.boxes.conf.tolist(), strict=True)
+        if not is_empty_box(box)
     ]
 
 
@@ -52,6 +53,11 @@ def small_object_recall(predictions, labels, photos):
 def evaluate_predictions(raw, labels, paths, photos, classes, confidence):
     predicted = [[box for box in items if box.score >= confidence] for items in raw]
     names = [path.name for path in paths]
+    return {**evaluate_counts(predicted, labels, names, classes),
+            "by_size": small_object_recall(predicted, labels, photos)}
+
+
+def evaluate_counts(predicted, labels, names, classes):
     metrics = score_counts(predicted, labels, names, len(classes), 0.50)
     by_class = {}
     for class_id, name in enumerate(classes):
@@ -61,7 +67,7 @@ def evaluate_predictions(raw, labels, paths, photos, classes, confidence):
                        for row in labels]
         scored = score_counts(pred_class, label_class, names, 1, 0.50)
         by_class[name] = {key: value for key, value in scored.items() if key != "images"}
-    return {**metrics, "classes": by_class, "by_size": small_object_recall(predicted, labels, photos)}
+    return {**metrics, "classes": by_class}
 
 
 def benchmark(predict, photos):

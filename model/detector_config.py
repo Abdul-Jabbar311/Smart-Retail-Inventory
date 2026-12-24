@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -9,6 +10,14 @@ import re
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUTS = ROOT / "outputs" / "day3"
 CONFIG = Path(__file__).with_name("detector-config.json")
+
+
+def is_empty_box(box):
+    """Identify finite, zero-area boxes left after the detector clips to the photo."""
+    left, top, right, bottom = box
+    return all(math.isfinite(value) for value in box) and (
+        (left == right and top <= bottom) or (top == bottom and left <= right)
+    )
 
 
 def read_config():

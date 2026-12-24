@@ -26,6 +26,8 @@ Open [http://127.0.0.1:8501](http://127.0.0.1:8501) in your browser. Start with 
 
 A fresh Python 3.11 environment can install the runtime with `python -m pip install -r requirements.txt`. The detector also needs the local checkpoint specified by [the model manifest](model/manifest.json). SQLite creates a local database on first launch. See the [dashboard guide](documentation/dashboard.md) for a manual check and the file guide.
 
+The [Day 6 model comparison](documentation/balanced-evaluation.md) records five-brand label coverage, the licensed shelf sources, and performance on the original and crowded development photos.
+
 ## Development progress
 
 Day 1 setup is complete. The isolated development environment and the first push to `main` were verified. See the [eight-day roadmap](Reference/AGENTS.md) for the planned work and the [progress log](PROJECT_PROGRESS.md) for the baseline commit and verification details.

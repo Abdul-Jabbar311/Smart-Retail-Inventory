@@ -117,7 +117,7 @@ def build(base, review, dataset, crowded):
     print(json.dumps(tally, indent=2))
 
 
-def train(dataset, weights, run, expected_hash, epochs, batch, threads):
+def train(dataset, weights, run, expected_hash, epochs, batch, threads, profile="crowded"):
     with weights.open("rb") as checkpoint:
         if file_digest(checkpoint, "sha256").hexdigest() != expected_hash:
             raise ValueError("Checkpoint differs from its trusted SHA-256.")
@@ -133,6 +133,9 @@ def train(dataset, weights, run, expected_hash, epochs, batch, threads):
                     optimizer="AdamW", lr0=0.0009, nbs=batch, seed=42, deterministic=True,
                     degrees=2.0, translate=0.08, scale=0.18, hsv_s=0.20, hsv_v=0.25, hsv_h=0.002,
                     mosaic=0, fliplr=0, mixup=0, warmup_epochs=0.0, amp=False)
+    if profile == "balanced":
+        settings.update(lr0=0.00035, degrees=1.5, translate=0.05, scale=0.12,
+                        hsv_s=0.12, hsv_v=0.20, hsv_h=0.001)
     model = YOLO(str(weights.resolve()), task="detect")
     started = perf_counter()
     model.train(data=str(data.resolve()), project=str(run.resolve().parent), name=run.name,
@@ -142,7 +145,7 @@ def train(dataset, weights, run, expected_hash, epochs, batch, threads):
         fingerprint = file_digest(checkpoint, "sha256").hexdigest()
     (run / "experiment.json").write_text(json.dumps({
         "weights": weights.name, "initial_sha256": expected_hash, "best_sha256": fingerprint,
-        "seconds": perf_counter() - started, "settings": settings, "threads": threads,
+        "seconds": perf_counter() - started, "settings": settings, "threads": threads, "profile": profile,
     }, indent=2) + "\n", encoding="utf-8")
 
 
@@ -159,11 +162,12 @@ def main():
     training.add_argument("--epochs", type=int, default=8)
     training.add_argument("--batch", type=int, default=6)
     training.add_argument("--threads", type=int, default=4)
+    training.add_argument("--profile", choices=("crowded", "balanced"), default="crowded")
     args = parser.parse_args()
     if args.operation == "build":
         build(args.base, args.review, args.dataset, args.crowded)
     else:
-        train(args.dataset, args.weights, args.run, args.sha256, args.epochs, args.batch, args.threads)
+        train(args.dataset, args.weights, args.run, args.sha256, args.epochs, args.batch, args.threads, args.profile)
 
 
 if __name__ == "__main__":

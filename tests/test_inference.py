@@ -1,6 +1,7 @@
 import json
 from hashlib import sha256
 from io import BytesIO
+from types import SimpleNamespace
 
 from PIL import Image
 import pytest
@@ -118,6 +119,25 @@ def test_model_failure_is_an_error():
 
     with pytest.raises(InferenceError, match="could not process"):
         inference.InferenceService(FailingDetector()).predict(upload())
+
+
+def test_yolo_clipped_empty_box_keeps_the_other_detections(monkeypatch):
+    def fake_tensor(rows):
+        return SimpleNamespace(tolist=lambda: rows)
+
+    model_output = SimpleNamespace(boxes=SimpleNamespace(
+        xyxy=fake_tensor([[10, 4, 10, 12], [1, 2, 5, 12]]),
+        cls=fake_tensor([0.0, 1.0]),
+        conf=fake_tensor([0.8, 0.7]),
+    ))
+    model = SimpleNamespace(predict=lambda **kwargs: [model_output])
+    spec = SimpleNamespace(classes=("Coca-Cola", "Pepsi"), options={}, version="detector-test-v1")
+    detector = inference.YoloDetector()
+    monkeypatch.setattr(detector, "_load", lambda: (spec, model))
+
+    result = inference.InferenceService(detector).predict(upload())
+
+    assert result.detections == (Detection("pepsi", 0.7, (1, 2, 5, 12)),)
 
 
 @pytest.fixture

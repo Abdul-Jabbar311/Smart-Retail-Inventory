@@ -7,7 +7,7 @@
 | 3 | Trained detector | Complete | Compared two improvement runs and reloaded the selected v2 checkpoint on CPU. [Follow-up results](documentation/training.md#follow-up-measurements) [Issue #3](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/issues/3) | Approved and merged. [PR #4](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/pull/4) |
 | 4 | Inventory service | Complete | 53 local tests, a CPU model swap, and a SQLite restart smoke test passed. [Backend evidence](documentation/backend.md#verified-results) [Issue #5](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/issues/5) | Approved and merged. [PR #6](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/pull/6) |
 | 5 | Dashboard | Complete, awaiting PR review | 56 local tests and the five-page desktop and phone Chrome checks passed. [Dashboard results](documentation/dashboard.md#verified-results) [Issue #7](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/issues/7) | Review the Day 5 branch before Day 6. |
-| 6 | Evaluation and CI | In Progress | Crowded-shelf development comparison recorded in `documentation/evaluation.md`. | Resolve brand-level misses and the original-validation regression before freezing a candidate. Final test and deployment rehearsal remain pending. |
+| 6 | Evaluation and CI | In Progress | Crowded-shelf development results and balanced-data audit. [Day 6 issue #9](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/issues/9) | Complete the shared comparison and check whether a candidate qualifies for dashboard verification. |
 | 7 | Online deployment | Pending | — | Verify hosting. |
 | 8 | Release and viva | Pending | — | Rehearse submission. |
 
@@ -81,3 +81,11 @@
 - Compared the current model with retrained YOLO11n and YOLO11s at multiple input sizes and with SAHI. The selected development recipe matched 64 of 109 units and reduced count MAE from 4.44 to 3.16.
 - On the original seven development photos, the same recipe had count MAE 1.000. The original detector had count MAE 0.429.
 - The independent project test split is pending. The current application configuration and detector remain in service.
+
+## Day 6 balanced follow-up
+
+- Checked class counts, corrected three crowded validation labels, and added five licensed training shelves and two separate validation shelves. The previous artifacts are preserved.
+- Compared the original detector and earlier crowded checkpoints with both balanced fine-tuning runs using a shared protocol. No candidate passed the combined validation checks, so the current dashboard detector stays active.
+- [Day 6 issue #9](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/issues/9)
+- Fixed an empty-box inference failure and verified that the same crowded shelf photo reaches quantity review in Chromium. The live checkpoint hash still matches the previous version.
+- [Balanced validation evidence](documentation/balanced-evaluation.md#shared-validation-results)

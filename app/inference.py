@@ -12,7 +12,7 @@ from typing import Protocol
 from PIL import Image, ImageOps, JpegImagePlugin, PngImagePlugin
 
 from app.products import PRODUCTS, PRODUCT_BY_NAME, PRODUCT_IDS
-from model.detector_config import ROOT, configure_cpu, digest
+from model.detector_config import ROOT, configure_cpu, digest, is_empty_box
 
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024
 MAX_IMAGE_PIXELS = 16_000_000
@@ -210,6 +210,8 @@ class YoloDetector:
                 index = int(class_index)
                 if index != class_index:
                     raise ValueError("Invalid detector class index.")
+                if is_empty_box(row) and 0 <= confidence <= 1:
+                    continue
                 product = PRODUCT_BY_NAME[spec.classes[index]]
                 detections.append(Detection(product.id, confidence, tuple(row)))
             return spec.version, tuple(detections)
