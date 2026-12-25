@@ -1,4 +1,4 @@
-"""Compare the expanded detectors at two predeclared inventory operating points."""
+"""Compare expanded detectors at predeclared inventory operating points."""
 
 import argparse
 from dataclasses import asdict
@@ -20,6 +20,7 @@ REFERENCE_POINTS = (
     ("live-416", {"imgsz": 416, "conf": 0.45, "iou": 0.45, "agnostic_nms": True, "max_det": 100}),
     ("crowded-960", {"imgsz": 960, "conf": 0.20, "iou": 0.65, "agnostic_nms": False, "max_det": 300}),
 )
+MIDPOINT = ("shelf-640", {"imgsz": 640, "conf": 0.30, "iou": 0.50, "agnostic_nms": True, "max_det": 200})
 
 
 def open_development(path):
@@ -64,13 +65,16 @@ def compare(args):
             raise ValueError(f"The fixed comparison would use a different {name} image list.")
     if args.previous_results:
         rows = json.loads(args.previous_results.read_bytes())["models"]
-        prefix = "reviewed-"
+        prefix = f"{args.run_label or 'reviewed'}-"
         references = []
     else:
         rows = []
-        prefix = "expanded-"
+        prefix = f"{args.run_label or 'expanded'}-"
         references = [("prior-balanced-n", args.prior_n, "balanced-n"), ("prior-balanced-s", args.prior_s, "balanced-s")]
     references.extend([(prefix + "yolo11n", args.weights_n, None), (prefix + "yolo11s", args.weights_s, None)])
+    if any(row["model"].startswith(prefix) for row in rows):
+        raise ValueError("Use a new label for the two checkpoints being evaluated.")
+    points = (*REFERENCE_POINTS, MIDPOINT) if args.include_midpoint else REFERENCE_POINTS
     for name, checkpoint, earlier in references:
         digest = detector_config.digest(checkpoint)
         if earlier:
@@ -84,7 +88,7 @@ def compare(args):
         cold_load_ms = 1000 * (perf_counter() - checkpoint_start)
         if tuple(model.names.values()) != CLASSES:
             raise ValueError(f"The model label order changed: {name}")
-        for point, settings in REFERENCE_POINTS:
+        for point, settings in points:
             assessments = {name: evaluate(model, subset, settings) for name, subset in data.items()}
             failures = gate_failures(assessments["original"], assessments["crowded"], baseline["original"], baseline["crowded"])
             rows.append({"model": name, "point": point, **assessments, "gate_failures": failures,
@@ -106,6 +110,8 @@ def main():
     for name in ("original", "crowded", "prior", "prior-n", "prior-s", "weights-n", "weights-s", "output"):
         parser.add_argument(f"--{name}", type=Path, required=True)
     parser.add_argument("--previous-results", type=Path)
+    parser.add_argument("--run-label", choices=("bottles",))
+    parser.add_argument("--include-midpoint", action="store_true")
     compare(parser.parse_args())
 
 

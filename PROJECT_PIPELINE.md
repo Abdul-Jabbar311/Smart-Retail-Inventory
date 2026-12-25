@@ -147,6 +147,12 @@ The follow-up retained the original training examples and limited repeated crowd
 
 Expanded the training data and corrected inherited brand labels in a reviewed 127-photo snapshot. Compared both YOLO11 models at the fixed dashboard and crowded reference settings. The crop-classifier experiment measured both localization and brand errors. The existing YOLO11n remains active because every candidate fell short of the development gate. [Data-focused evaluation](documentation/data-focused-evaluation.md)
 
+A development check tried an automatic retry at 960 pixels when the live model found several small product candidates at 416 pixels. The signal missed all seven crowded photos. The fixed 960-pixel pass also increased counting error for this checkpoint. The dashboard continues to use 416 pixels while more real shelf examples are reviewed. [Automatic settings check](documentation/data-focused-evaluation.md#automatic-inference-settings-check)
+
+#### Roboflow bottle expansion
+
+The Roboflow v12 polygon labels were converted to five-brand detection boxes. Scene review and duplicate checks produced a 196-image training split with separate simple and crowded development photos. Both YOLO11 models were trained and compared at 416, 640, and 960 pixels. The existing YOLO11n stays active because every candidate fell short of the development gate. The final test remains sealed. [Roboflow bottle evaluation](documentation/roboflow-bottles-evaluation.md)
+
 ## 6. System Architecture
 
 Model development happens before the application uses the detector. The approved model and its manifest connect the two parts. Inside the running app, Streamlit calls Python services for predictions, stock rules, and storage. The storage service uses SQLite locally and PostgreSQL in the hosted environment.

@@ -133,3 +133,21 @@ The existing automated test suite passed all 57 tests. The benchmark latencies a
 A practical demonstration keeps all five brands and uses one clear shelf bay per photo. A staff member approves the counts before stock changes. This keeps the pilot useful while independent small-object coverage grows. Automatic five-brand reporting remains an open evaluation requirement.
 
 The complete per-brand figures are in `outputs/day6/data-focused/per-brand-metrics.csv`. The full detector and localization records are in `benchmark-reviewed/comparison.json` and `two-stage-reviewed/report.json` under the same folder. The first expanded run remains in `benchmark/`.
+
+## SoftDrinks-Fridges access and archive check
+
+The Hugging Face catalog lists two Roboflow-style YOLO ZIPs containing 369 images in total. `Soft Drinks Bottles.zip` lists 247 images and 26 source classes. The linked Roboflow project lists Coca-Cola, Pepsi, Sprite, Fanta, and 7UP across different package types and credits the source under CC BY 4.0. Earlier review of the public samples verified real crowded cooler shelves. `Soft Drinks Refrigerators.zip` lists 122 images and five classes, whose names and annotation scope still need review. Use the bottle archive first for product labels. [Hugging Face dataset card](https://huggingface.co/datasets/HawkEyesAI/SoftDrinks-Fridges), [Roboflow bottle source](https://universe.roboflow.com/soft-drink/soft-drinks-bottles-vsyco)
+
+The Hub requires manual access approval and returned HTTP 401 for a signed-out archive request. The public Hub metadata has no license field. Read the gated terms and compare each archive's license, class list, and annotation format with its source before using it. The image totals are catalog figures. Count unique training scenes, check all five brands, review box completeness and small objects, and screen for duplicate or overlapping scenes before including any files. [Hugging Face access instructions](https://huggingface.co/docs/hub/datasets-gated#access-gated-datasets-as-a-user)
+
+## Automatic inference settings check
+
+The active YOLO11n was evaluated at the two fixed settings on the same seven simple and seven crowded development photos. The automatic rule runs the 416-pixel setting first, with a 0.10 proposal threshold for the routing signal and 0.45 for the output. It retries at 960 only when four proposals are smaller than the area of a 32 × 32 pixel square after resizing to 416. Both profiles use the same checkpoint. The baseline detections matched the previous report on every image.
+
+| Profile | Simple matches | Simple count MAE | Crowded matches | Crowded count MAE |
+|---|---:|---:|---:|---:|
+| 416 only | 5/18 | 0.400 | 1/125 | 3.686 |
+| 960 only | 2/18 | 6.457 | 14/125 | 8.400 |
+| Automatic retry | 5/18 | 0.400 | 1/125 | 3.686 |
+
+The first pass produced zero small candidates at or above 0.10 on every crowded photo. The retry triggered on zero of 14 photos. Even with perfect routing by photo type, the forced 960 setting would have worsened crowded counts for this checkpoint. The dashboard continues to use its verified 416-pixel settings. A future retry needs a second setting that lowers crowded counting error and a routing signal that recognizes difficult photos. The local results and per-photo decisions are in `outputs/day6/data-focused/automatic-profile/report.json`. This check used development photos only.

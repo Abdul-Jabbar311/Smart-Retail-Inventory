@@ -97,3 +97,16 @@
 - Chromium verified two real development uploads, review, stock update, scan history, CSV export, and cancellation in an isolated database.
 - [Day 6 issue #9](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/issues/9) [Draft PR #10](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/pull/10)
 - [Data-focused evaluation](documentation/data-focused-evaluation.md#results-on-the-unchanged-development-photos)
+
+### Gated archive and automatic settings
+
+- Confirmed that the two SoftDrinks-Fridges ZIPs require manual approval. The bottle source lists all five brands. An approved download and a local audit are pending before training can use either archive.
+- Compared the active checkpoint at 416 and 960 pixels on the same 14 development photos. A small-box rule triggered no retries. Forced 960-pixel crowded count MAE was 8.400, compared with 3.686 at 416. The final test set remains sealed. [Evaluation details](documentation/data-focused-evaluation.md#automatic-inference-settings-check)
+
+### Roboflow bottle expansion
+
+- Extracted the licensed Roboflow v12 ZIP, converted reviewed polygon labels, and kept 73 views across 47 source groups. The merged data has 196 training photos and 1,757 boxes. The 14 development photos stayed identical.
+- Fine-tuned YOLO11n and YOLO11s and evaluated three fixed settings on simple and crowded photos. The existing YOLO11n stays active because every candidate fell short of the development gate. The final test remains sealed.
+- Verified upload, detection, count review, refresh, stock, history, and CSV in Chromium with a temporary SQLite database. All 57 automated tests passed and the runtime dependency checks passed.
+- [Day 6 issue #9](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/issues/9) [Draft PR #10](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/pull/10)
+- [Roboflow bottle results](documentation/roboflow-bottles-evaluation.md#before-and-after-development-results)
