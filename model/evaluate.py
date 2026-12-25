@@ -78,19 +78,21 @@ def score_counts(predictions, labels, image_names, class_count, match_iou):
     }
 
 
-def read_validation(root):
+def read_validation(root, *, split="val"):
     from PIL import Image
 
-    images = sorted(path for path in (root / "images" / "val").iterdir()
+    if split not in ("val", "test"):
+        raise ValueError("Choose a validation or test split.")
+    images = sorted(path for path in (root / "images" / split).iterdir()
                     if path.suffix.lower() in {".jpg", ".jpeg", ".png"})
     if not images:
-        raise ValueError("The validation split has no images.")
+        raise ValueError(f"The {split} split has no images.")
     all_labels = []
     for path in images:
         with Image.open(path) as image:
             width, height = image.size
         labels = []
-        for row in (root / "labels" / "val" / f"{path.stem}.txt").read_text().splitlines():
+        for row in (root / "labels" / split / f"{path.stem}.txt").read_text().splitlines():
             if row.strip():
                 class_id, x, y, w, h = map(float, row.split())
                 labels.append(Detection(int(class_id), (

@@ -5,7 +5,7 @@ import logging
 
 import streamlit as st
 
-from app.inference import InferenceError, InvalidImage, ModelUnavailable
+from app.inference import DetectionMode, InferenceError, InvalidImage, ModelUnavailable
 from app.inventory import InvalidCounts, ReviewRequired
 from app.storage import InventoryStorageError, ScanConflict
 from frontend.components import page_title, table
@@ -13,6 +13,14 @@ from frontend.presentation import PRODUCT_NAMES, photo_previews
 
 LOG = logging.getLogger(__name__)
 REVIEW_CONFIDENCE = 0.60
+MODE_LABELS = {
+    DetectionMode.STANDARD: "Standard Mode",
+    DetectionMode.CROWDED: "Crowded Shelf Mode",
+}
+MODE_HELP = {
+    DetectionMode.STANDARD: "Use for clear, close photos with larger, well-spaced products.",
+    DetectionMode.CROWDED: "Use for tightly packed shelves with smaller products. Scans may take longer.",
+}
 
 
 def clear_review(reset_upload: bool = False) -> None:
@@ -37,6 +45,15 @@ def scan_shelf(shelf, inventory, history_page) -> None:
         st.caption("JPEG or PNG, up to 10 MiB and 16 million pixels.")
     with upload_panel, st.container(border=True, key="upload"):
         st.subheader("Shelf photo")
+        draft = st.session_state.get("shelf_review")
+        if draft is not None:
+            st.session_state.detection_mode = draft[0].prediction.mode
+        with st.container(key="detection-mode"):
+            mode = st.radio(
+                "Detection mode", tuple(DetectionMode), format_func=MODE_LABELS.__getitem__,
+                horizontal=True, key="detection_mode", disabled=draft is not None,
+            )
+            st.caption(MODE_HELP[mode])
         upload = st.file_uploader(
             "Drag and drop or browse for a shelf photo",
             type=["jpg", "jpeg", "png"], help="Upload one JPEG or PNG, up to 10 MiB and 16 million pixels.",
@@ -44,17 +61,18 @@ def scan_shelf(shelf, inventory, history_page) -> None:
         )
         analyze_key = f"analyze_{upload.file_id}" if upload is not None else "analyze_pending"
         if st.button("Analyze photo", key=analyze_key, type="primary", icon=":material/center_focus_strong:",
-                     disabled=upload is None):
+                     disabled=upload is None or draft is not None):
             clear_review()
             try:
                 with st.spinner("Detecting products in your photo…", show_time=True):
                     content = upload.getvalue()
-                    review = inventory.prepare_review(shelf.id, content)
+                    review = inventory.prepare_review(shelf.id, content, mode=mode)
                     st.session_state.shelf_review = (review, *photo_previews(content, review.prediction))
+                st.rerun()
             except InvalidImage as error:
                 st.error(str(error))
             except ModelUnavailable:
-                st.error("The detector could not load. Check the local model weights and configuration, then restart the app.")
+                st.error(f"{MODE_LABELS[mode]} could not load. Check its local weights and configuration, then retry.")
             except InferenceError:
                 st.error("The detector could not analyze this photo. Try another shelf photo.")
     if draft := st.session_state.get("shelf_review"):
@@ -64,7 +82,7 @@ def scan_shelf(shelf, inventory, history_page) -> None:
 def show_review(inventory, review, original, annotated) -> None:
     with st.container(border=True, key="comparison"):
         st.subheader("Detection preview")
-        st.caption("Boxes show the AI's proposed detections and confidence scores.")
+        st.caption(f"{MODE_LABELS[review.prediction.mode]} · Model {review.prediction.model_version}")
         original_column, detected_column = st.columns(2)
         with original_column:
             st.markdown("**Original photo**")

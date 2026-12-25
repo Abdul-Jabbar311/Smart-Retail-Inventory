@@ -2,7 +2,7 @@
 
 ## Scope
 
-The user reported that a real supermarket photo produced one Fanta detection at 82% confidence and zero for the other four brands. The photo was unavailable for this experiment. This report uses explicitly labeled development photos to measure the same type of failure. The current application remains on the Day 3 checkpoint. The independent project test split stays sealed.
+The user reported that a real supermarket photo produced one Fanta detection at 82% confidence and zero for the other four brands. The photo was unavailable for this experiment. This report records the first development comparison. See the [frozen Scan Shelf modes and independent test](scan-modes.md) for the completed Day 6 comparison.
 
 ## Development data
 

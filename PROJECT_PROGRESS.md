@@ -7,7 +7,7 @@
 | 3 | Trained detector | Complete | Compared two improvement runs and reloaded the selected v2 checkpoint on CPU. [Follow-up results](documentation/training.md#follow-up-measurements) [Issue #3](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/issues/3) | Approved and merged. [PR #4](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/pull/4) |
 | 4 | Inventory service | Complete | 53 local tests, a CPU model swap, and a SQLite restart smoke test passed. [Backend evidence](documentation/backend.md#verified-results) [Issue #5](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/issues/5) | Approved and merged. [PR #6](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/pull/6) |
 | 5 | Dashboard | Complete, awaiting PR review | 56 local tests and the five-page desktop and phone Chrome checks passed. [Dashboard results](documentation/dashboard.md#verified-results) [Issue #7](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/issues/7) | Review the Day 5 branch before Day 6. |
-| 6 | Evaluation and CI | In Progress | Crowded-shelf development results and balanced-data audit. [Day 6 issue #9](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/issues/9) | Complete the shared comparison and check whether a candidate qualifies for dashboard verification. |
+| 6 | Evaluation and CI | Complete, awaiting PR review | Two selectable scan modes, frozen independent comparison, and browser verification. [Day 6 results](documentation/scan-modes.md) [Draft PR #10](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/pull/10) | Review the Day 6 draft PR. |
 | 7 | Online deployment | Pending | — | Verify hosting. |
 | 8 | Release and viva | Pending | — | Rehearse submission. |
 
@@ -96,7 +96,6 @@
 - Compared both transfer-learning runs with two fixed operating points and measured generic bottle proposals and crop classification. The existing YOLO11n remains active because every candidate fell short of the development gate.
 - Chromium verified two real development uploads, review, stock update, scan history, CSV export, and cancellation in an isolated database.
 - [Day 6 issue #9](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/issues/9) [Draft PR #10](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/pull/10)
-- [Data-focused evaluation](documentation/data-focused-evaluation.md#results-on-the-unchanged-development-photos)
 
 ### Gated archive and automatic settings
 
@@ -110,3 +109,10 @@
 - Verified upload, detection, count review, refresh, stock, history, and CSV in Chromium with a temporary SQLite database. All 57 automated tests passed and the runtime dependency checks passed.
 - [Day 6 issue #9](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/issues/9) [Draft PR #10](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/pull/10)
 - [Roboflow bottle results](documentation/roboflow-bottles-evaluation.md#before-and-after-development-results)
+
+### Selectable detection modes and final evaluation
+
+- Added Standard Mode at 416 pixels and Crowded Shelf Mode at 640 pixels. Crowded Shelf Mode uses Roboflow YOLO11s because it delivered lower crowded-development counting error than YOLO11n at the same setting.
+- Froze both manifests and verified both on the original eight held-out photos. The verified replay matched all eight recorded crop hashes. The held-out set has 25 labeled units and no photo with 15 or more. [Final metrics and limitations](documentation/scan-modes.md#frozen-configuration-and-independent-test)
+- Chromium verified two real scans, approved corrections, two model versions in SQLite, ten matching CSV rows, refresh, cancellation, and the phone layout. All 60 automated tests and the runtime dependency check passed locally. The Linux CI job checks CPU dependencies and performs a local dashboard startup and restart with no deployment.
+- [Data-focused evaluation](documentation/data-focused-evaluation.md#results-on-the-unchanged-development-photos)

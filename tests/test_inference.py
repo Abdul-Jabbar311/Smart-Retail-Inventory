@@ -41,6 +41,28 @@ def test_predict_returns_all_five_counts_and_boxes():
     assert result.counts == {"coca_cola": 2, "pepsi": 0, "sprite": 0, "fanta": 0, "seven_up": 1}
 
 
+def test_unavailable_crowded_mode_never_falls_back_to_standard():
+    class MissingCrowdedDetector:
+        def detect(self, _image):
+            raise ModelUnavailable("Missing crowded checkpoint.")
+
+    standard = FakeDetector()
+    service = inference.InferenceService(standard, crowded_detector=MissingCrowdedDetector())
+    with pytest.raises(ModelUnavailable, match="Missing crowded checkpoint"):
+        service.predict(upload(), mode=inference.DetectionMode.CROWDED)
+    assert not standard.calls
+    assert service.predict(upload()).mode == inference.DetectionMode.STANDARD
+
+
+def test_unknown_mode_never_runs_either_detector():
+    standard, crowded = FakeDetector(), FakeDetector()
+    service = inference.InferenceService(standard, crowded_detector=crowded)
+    with pytest.raises(InferenceError):
+        service.predict(upload(), mode="unknown")
+    assert not standard.calls
+    assert not crowded.calls
+
+
 def test_jpeg_orientation_is_corrected_before_inference():
     exif = Image.Exif()
     exif[274] = 6

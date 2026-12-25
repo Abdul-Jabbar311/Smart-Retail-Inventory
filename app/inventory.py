@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 from uuid import uuid4
 
-from app.inference import InferenceService, Prediction
+from app.inference import DetectionMode, InferenceService, Prediction
 from app.storage import InventoryStore, ShelfProduct, Snapshot
 
 MAX_COUNT = 2**63 - 1  # Largest SQLite INTEGER.
@@ -56,9 +56,11 @@ class InventoryService:
         self._store = store
         self._inference = inference if inference is not None else InferenceService()
 
-    def prepare_review(self, shelf_id: str, upload: bytes) -> ScanReview:
+    def prepare_review(
+        self, shelf_id: str, upload: bytes, *, mode: DetectionMode = DetectionMode.STANDARD,
+    ) -> ScanReview:
         products = self._store.products_for(shelf_id)
-        prediction = self._inference.predict(upload)
+        prediction = self._inference.predict(upload, mode=mode)
         return ScanReview(uuid4().hex, shelf_id, products, prediction)
 
     def approve(

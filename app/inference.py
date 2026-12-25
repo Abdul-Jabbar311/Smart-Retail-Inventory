@@ -1,6 +1,7 @@
 """Validate an upload and count detections from a replaceable model."""
 
 from dataclasses import dataclass
+from enum import StrEnum
 from io import BytesIO
 import json
 import math
@@ -16,6 +17,17 @@ from model.detector_config import ROOT, configure_cpu, digest, is_empty_box
 
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024
 MAX_IMAGE_PIXELS = 16_000_000
+
+
+class DetectionMode(StrEnum):
+    STANDARD = "standard"
+    CROWDED = "crowded"
+
+
+MODE_MANIFESTS = {
+    DetectionMode.STANDARD: ROOT / "model" / "manifest.json",
+    DetectionMode.CROWDED: ROOT / "model" / "crowded-manifest.json",
+}
 
 
 class InvalidImage(ValueError):
@@ -42,6 +54,7 @@ class Prediction:
     model_version: str
     image_size: tuple[int, int]
     detections: tuple[Detection, ...]
+    mode: DetectionMode = DetectionMode.STANDARD
 
     @property
     def counts(self) -> dict[str, int]:
@@ -96,13 +109,17 @@ def decode_image(upload: bytes) -> Image.Image:
 
 
 class InferenceService:
-    def __init__(self, detector: Detector | None = None):
-        self._detector = detector if detector is not None else YoloDetector()
+    def __init__(self, detector: Detector | None = None, *, crowded_detector: Detector | None = None):
+        self._detectors = {
+            DetectionMode.STANDARD: detector if detector is not None else YoloDetector(MODE_MANIFESTS[DetectionMode.STANDARD]),
+            DetectionMode.CROWDED: crowded_detector if crowded_detector is not None else YoloDetector(MODE_MANIFESTS[DetectionMode.CROWDED]),
+        }
 
-    def predict(self, upload: bytes) -> Prediction:
+    def predict(self, upload: bytes, *, mode: DetectionMode = DetectionMode.STANDARD) -> Prediction:
         with decode_image(upload) as image:
             try:
-                version, boxes = self._detector.detect(image)
+                mode = DetectionMode(mode)
+                version, boxes = self._detectors[mode].detect(image)
                 detections = tuple(boxes)
                 width, height = image.size
                 if not isinstance(version, str) or not version.strip() or len(version) > 100:
@@ -115,7 +132,7 @@ class InferenceService:
                         or not (0 <= left < right <= width and 0 <= top < bottom <= height)
                     ):
                         raise ValueError("The detector returned an invalid box.")
-                return Prediction(version, image.size, detections)
+                return Prediction(version, image.size, detections, mode)
             except InferenceError:
                 raise
             except Exception as error:
@@ -176,7 +193,7 @@ class YoloDetector:
     """Load and reuse a trusted local checkpoint. Serialize predictions on this instance."""
 
     def __init__(self, manifest: Path | None = None):
-        self._manifest = manifest if manifest is not None else ROOT / "model" / "manifest.json"
+        self._manifest = manifest if manifest is not None else MODE_MANIFESTS[DetectionMode.STANDARD]
         self._lock = Lock()
         self._loaded = None
 

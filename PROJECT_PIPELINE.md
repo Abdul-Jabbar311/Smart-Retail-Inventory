@@ -153,6 +153,10 @@ A development check tried an automatic retry at 960 pixels when the live model f
 
 The Roboflow v12 polygon labels were converted to five-brand detection boxes. Scene review and duplicate checks produced a 196-image training split with separate simple and crowded development photos. Both YOLO11 models were trained and compared at 416, 640, and 960 pixels. The existing YOLO11n stays active because every candidate fell short of the development gate. The final test remains sealed. [Roboflow bottle evaluation](documentation/roboflow-bottles-evaluation.md)
 
+#### Selectable Scan Shelf modes
+
+Scan Shelf offers the existing YOLO11n at 416 pixels in Standard Mode and the Roboflow YOLO11s at 640 pixels in Crowded Shelf Mode. The preview identifies the mode and model used. Human confirmation writes the approved quantities and the exact model version to the existing SQLite scan record. The locked profiles were evaluated on the same eight independent photos. The test set covers smaller scenes, so the crowded shelf comparison comes from development photos. [Modes and final evaluation](documentation/scan-modes.md)
+
 ## 6. System Architecture
 
 Model development happens before the application uses the detector. The approved model and its manifest connect the two parts. Inside the running app, Streamlit calls Python services for predictions, stock rules, and storage. The storage service uses SQLite locally and PostgreSQL in the hosted environment.

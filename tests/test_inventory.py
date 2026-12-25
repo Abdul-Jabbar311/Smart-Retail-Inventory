@@ -6,7 +6,7 @@ from threading import Barrier
 from PIL import Image
 import pytest
 
-from app.inference import Detection, InferenceError, InferenceService, InvalidImage
+from app.inference import Detection, DetectionMode, InferenceError, InferenceService, InvalidImage
 from app.inventory import InvalidCounts, InventoryService, ReviewRequired, StockStatus, stock_status
 from app.products import PRODUCTS
 from app.storage import DEFAULT_SHELF_ID, InventoryStorageError, InventoryStore, ScanConflict, UnknownShelf
@@ -88,6 +88,28 @@ def test_review_snapshot_history_and_idempotent_retry(database, photo):
         assert restarted.history(SHELF) == (second, first)
     finally:
         restarted.close()
+
+
+def test_selectable_modes_preserve_model_version_per_approved_scan(database, photo):
+    path, store = database
+    service = InventoryService(store, InferenceService(
+        Detector(2, "standard-v1"), crowded_detector=Detector(1, "crowded-v1"),
+    ))
+    standard = service.prepare_review(SHELF, photo)
+    crowded = service.prepare_review(SHELF, photo, mode=DetectionMode.CROWDED)
+    assert standard.prediction.mode == DetectionMode.STANDARD
+    assert crowded.prediction.mode == DetectionMode.CROWDED
+    assert (standard.prediction.counts["coca_cola"], crowded.prediction.counts["coca_cola"]) == (2, 1)
+    assert not store.history(SHELF)
+
+    first = service.approve(standard, counts(coca_cola=3), confirmed=True)
+    second = service.approve(crowded, counts(coca_cola=5), confirmed=True)
+    assert service.approve(standard, counts(coca_cola=3), confirmed=True) == first
+    with connect(path) as connection:
+        model_versions = connection.execute("SELECT model_version FROM scans ORDER BY sequence").fetchall()
+    assert model_versions == [("standard-v1",), ("crowded-v1",)]
+    assert store.history(SHELF) == (second, first)
+    assert levels(service)["coca_cola"] == (5, StockStatus.IN_STOCK)
 
 
 def test_explicit_confirmation_is_needed_for_any_scan_and_for_empty_shelves(database, photo):
