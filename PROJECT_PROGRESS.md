@@ -8,7 +8,7 @@
 | 4 | Inventory service | Complete | 53 local tests, a CPU model swap, and a SQLite restart smoke test passed. [Backend evidence](documentation/backend.md#verified-results) [Issue #5](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/issues/5) | Approved and merged. [PR #6](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/pull/6) |
 | 5 | Dashboard | Complete | Five-page dashboard verified on desktop and phone. [Dashboard results](documentation/dashboard.md#verified-results) [Merged PR #8](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/pull/8) | Maintain the verified design. |
 | 6 | Evaluation and CI | Complete | The frozen hybrid and one automatic mode were approved for supervised use. [Final Day 6 results](documentation/packaging-follow-up.md) [Merged PR #10](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/pull/10) | Keep the selected model frozen for Day 7. |
-| 7 | Online deployment | In Progress | Hosted configuration, restricted PostgreSQL support, and the local CPU and browser rehearsal are prepared. [Day 7 deployment guide](documentation/deployment.md) [Issue #11](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/issues/11) | Resolve publication rights, review the Day 7 PR, and configure authorized hosting accounts. |
+| 7 | Online deployment | Blocked, local pilot approved | Hosted code and local rehearsal are verified. The owner chose local operation after the checkpoint release review. [Model licensing](documentation/model-licensing.md) [Issue #11](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/issues/11) | Resume hosting only after checkpoint release rights are cleared and the owner approves. |
 | 8 | Release and viva | Pending | — | Rehearse submission. |
 
 ## Day 1 workspace evidence
@@ -173,3 +173,9 @@
 - Verified the unchanged YOLO11s and DINOv2 checkpoint files by size and SHA-256. Added authenticated download and verification from a pinned artifact revision. No model checkpoints or datasets were committed.
 - Rehearsed real-image inference, human corrections, history, cancellation, a phone viewport, and reports in Chromium. Two approved scans persisted across a local app restart. Ten CSV rows matched SQLite. The single-photo local cold run took 9.23 seconds. The median of three warm runs was 1.29 seconds, with about 619 MiB peak sampled process memory.
 - The public URL, real provider credentials, live model download, hosted sign-in and hosted restart checks await approval and account access. [Hosting assessment and release requirements](documentation/deployment.md)
+
+### Day 7 source release and local pilot decision
+
+- The owner approved GNU AGPL v3 for the original source and authorized merging [Day 7 PR #12](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/pull/12) after checks. The project includes the license text, third-party credits and a hosted source link.
+- Verified the final 216-image training snapshot, including 20 SKU-110K sample files from 16 groups and a retained CC BY-NC Flickr crop. The frozen detector and brand head both use this training lineage. Both primary files and backups matched their recorded SHA-256 digests.
+- The owner confirmed Streamlit sign-in and chose the local-only pilot while checkpoint public distribution rights remain unresolved. Hosted PostgreSQL, Google sign-in, model downloads and persistence still require a live verification after approval. [Release review and evidence](documentation/model-licensing.md)

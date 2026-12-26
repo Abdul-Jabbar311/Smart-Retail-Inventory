@@ -42,7 +42,11 @@ The [final packaging follow-up](documentation/packaging-follow-up.md) documents 
 
 ## Hosted pilot
 
-The deployment branch prepares the frozen hybrid for Streamlit Community Cloud with reviewer sign-in, persistent PostgreSQL, and verified artifact downloads. The live URL will be added after publication approval and hosted verification. [Day 7 deployment guide](documentation/deployment.md)
+The project has a local pilot. The Streamlit Community Cloud configuration, reviewer sign-in, PostgreSQL support, and verified artifact downloads are prepared for a future hosted pilot. Checkpoint distribution rights must be resolved before publishing a live app. [Model licensing review](documentation/model-licensing.md) [Day 7 deployment guide](documentation/deployment.md)
+
+## License
+
+The original project source is licensed under GNU AGPL v3. Third-party materials retain their own terms. [License text](LICENSE) [Third-party credits and model provenance](documentation/model-licensing.md)
 
 ## Development progress
 

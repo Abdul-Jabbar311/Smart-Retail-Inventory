@@ -1,6 +1,6 @@
 # Day 7 deployment guide
 
-The approved university pilot uses one automatic mode. It runs the frozen `retail-yolo11s-iima-dinov2-v1` hybrid on CPU and asks a reviewer to approve all reported counts. This guide covers preparation. The live URL and hosted test results are pending the release and account approvals below.
+The approved university pilot uses one automatic mode. It runs the frozen `retail-yolo11s-iima-dinov2-v1` hybrid on CPU and asks a reviewer to approve all reported counts. The owner chose a local-only pilot while the exact trained checkpoints lack verified release clearance. This guide records the future hosting procedure. The live URL and hosted test results are pending.
 
 ## Hosting decision
 
@@ -16,9 +16,9 @@ The Windows CPU rehearsal used one 640 × 350 real shelf photo. Loading the mode
 
 ## Licensing and release approval
 
-Ultralytics documents the free AGPL-3.0 route for open-source projects and coursework. Its hosted-use guidance calls for corresponding source access, including modified weights where applicable. A public GitHub repository by itself does not establish those permissions. Before publishing, the owner must approve the license for the project's code and the permitted way for users to obtain the required material. Keep the runtime download credential private separately. [Ultralytics license guidance](https://www.ultralytics.com/license?trk=article-ssr-frontend-pulse_little-text-block) [AGPL-3.0 text](https://spdx.org/licenses/AGPL-3.0-only.html)
+The owner approved the AGPL v3 source license. The final training snapshot contains SKU-110K views under recipient-only academic terms and a noncommercial Flickr crop. Both frozen checkpoints stay local while their public distribution rights are unresolved. The permission review, applicable notices, exact hashes, and retained training sources are in the [model licensing report](model-licensing.md).
 
-IIMA v2 lists CC BY 4.0 and should be credited. The DINOv2 encoder lists Apache-2.0. The localizer also uses the earlier merged training snapshot. Review its source inventory, plus the classifier training sources, before any transfer. Retain the source attribution and notices that apply to the checkpoints. Keep evaluation photos, uploads, local databases and credentials outside the release. [IIMA v2](https://universe.roboflow.com/iimacapstone/inventory-display-tracking-in-retail-stores-using-computer-vision/dataset/2) [DINOv2 encoder](https://huggingface.co/facebook/dinov2-small) [Data provenance](data-card.md) [Frozen model](presentation-model-selection.md)
+Before resuming hosting, confirm the permitted corresponding-source and artifact distribution arrangement. Keep runtime access credentials in the host's secret manager. Keep evaluation photos, uploads and local databases outside the release. [Ultralytics license guidance](https://www.ultralytics.com/license) [Data provenance](data-card.md) [Frozen model](presentation-model-selection.md)
 
 ## Prepare the artifact store
 

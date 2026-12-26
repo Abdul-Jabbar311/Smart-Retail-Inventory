@@ -19,6 +19,7 @@ from frontend.scan_page import clear_review, scan_shelf
 from model.detector_config import ROOT
 
 LOG = logging.getLogger(__name__)
+SOURCE_LINK = "[Source code and license](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory)"
 
 
 @st.cache_resource
@@ -49,6 +50,7 @@ def can_open_hosted_inventory() -> bool:
     allowlist = setting("SMART_RETAIL_REVIEWERS")
     if not allowlist.strip():
         st.error("Reviewer access has not been configured.")
+        st.caption(SOURCE_LINK)
         return False
     try:
         user = st.user.to_dict()
@@ -65,6 +67,7 @@ def can_open_hosted_inventory() -> bool:
                 st.login()
     except StreamlitAuthError:
         st.error("Sign-in is unavailable. Ask the pilot administrator to check its setup.")
+    st.caption(SOURCE_LINK)
     return False
 
 
@@ -100,8 +103,10 @@ def navigation(shelves, inventory, store, *, hosted: bool = False) -> None:
             for page in pages:
                 with st.container(key="current-page" if page == current else f"nav-{page.url_path}"):
                     st.page_link(page, label=page.title, icon=page.icon, width="stretch")
-        if hosted and st.button("Sign out", icon=":material/logout:"):
-            st.logout()
+        if hosted:
+            st.caption(SOURCE_LINK)
+            if st.button("Sign out", icon=":material/logout:"):
+                st.logout()
 
     with st.container(key="toolbar"):
         if current.title == "Scan Shelf":

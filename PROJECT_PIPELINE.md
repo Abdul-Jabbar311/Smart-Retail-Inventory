@@ -286,7 +286,7 @@ The pilot uses the frozen YOLO11s and DINOv2 hybrid. When configured for hosting
 
 Local development still uses SQLite. The hosted entry point checks the reviewer's Google identity and email allowlist before opening a TLS connection to PostgreSQL. A separate command initializes the dedicated demo schema. The runtime role can read inventory and append reviewed scans. The host's model cache can be replaced without clearing approved stock history. A real hosted restart check is still pending.
 
-The Windows rehearsal loaded the frozen model and saved two approved scans through Chromium. Both were present after restart, and the ten CSV rows matched SQLite. Streamlit Community Cloud is the first host to try after release and account approval. [Day 7 setup and hosted acceptance checks](documentation/deployment.md)
+The Windows rehearsal loaded the frozen model and saved two approved scans through Chromium. Both were present after restart, and the ten CSV rows matched SQLite. The owner approved the project source license and chose a local pilot after the checkpoint distribution review. Streamlit Community Cloud is the first host to try if the distribution issue is resolved. [Licensing review](documentation/model-licensing.md) [Day 7 setup and hosted acceptance checks](documentation/deployment.md)
 
 ## 11. Practical Example
 
