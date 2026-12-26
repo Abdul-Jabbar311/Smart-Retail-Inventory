@@ -50,7 +50,7 @@ def scan_shelf(shelf, inventory, history_page) -> None:
             try:
                 with st.spinner("Detecting products in your photo…", show_time=True):
                     content = upload.getvalue()
-                    review = inventory.prepare_review(shelf.id, content, mode=DetectionMode.ENHANCED)
+                    review = inventory.prepare_review(shelf.id, content, mode=DetectionMode.PRESENTATION)
                     st.session_state.shelf_review = (review, *photo_previews(content, review.prediction))
                 st.rerun()
             except InvalidImage as error:

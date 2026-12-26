@@ -177,6 +177,10 @@ Added the frozen 800-pixel IIMA YOLO11s as a third selectable mode for local com
 
 Scan Shelf presents one upload workflow with the verified 800-pixel IIMA YOLO11s manifest. The 800/960-pixel routing and overlap experiment improved crowded development counts but raised independent count error from 0.92 to 1.06. The experiment remains available for offline evaluation. Box labels avoid overlapping, and dense previews link numbers to the detection table. A reviewer confirms the five counts before the existing service stores the scan and model version. [Comparison and data audit](documentation/automatic-shelf-evaluation.md)
 
+#### Model selection for the presentation
+
+Compared COCO-pretrained Faster R-CNN and RT-DETRv2, a custom five-brand Faster R-CNN, and DINOv2 brand classification. The selected local pipeline keeps strong YOLO11s predictions and checks uncertain crops with DINOv2. On nine fresh photos it matched 49 of 103 units, compared with 33 for the prior dashboard model. The frontend still has a single upload and approval workflow, and it stores the new version in the existing scan records. [Selection evidence and demonstration](documentation/presentation-model-selection.md)
+
 ## 6. System Architecture
 
 Model development happens before the application uses the detector. The approved model and its manifest connect the two parts. Inside the running app, Streamlit calls Python services for predictions, stock rules, and storage. The storage service uses SQLite locally and PostgreSQL in the hosted environment.

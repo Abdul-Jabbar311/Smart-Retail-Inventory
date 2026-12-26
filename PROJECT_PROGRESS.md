@@ -146,3 +146,10 @@
 - Evaluated increased resolution, automatic shelf sections, grid crops, and overlap-aware routing. The frozen automatic experiment matched 86 of 125 crowded development targets and five of 42 fresh test targets. Fresh count MAE was 1.06 versus 0.92 with Enhanced, so the dashboard uses the existing 800-pixel IIMA checkpoint for its one scan workflow.
 - Chromium verified two real scans, corrections, two approved SQLite records, ten matching CSV rows, refresh, cancellation and the 390-pixel upload layout. All 64 local tests passed. The runtime dependency check passed.
 - All ten comparison images and the CSV stay local in `outputs/day6/unified-study/fresh-results/`. Five-brand reliability on unseen shelves remains below the target. Day 7 deployment stays paused. [Day 6 evidence](documentation/automatic-shelf-evaluation.md)
+
+### Day 6 independent presentation model selection
+
+- Compared two pretrained non-YOLO detectors, two custom Faster R-CNN checkpoints, and DINOv2 brand classification. Prepared nine held-out photos with 103 units across all five classes. The split validator passed.
+- Selected the IIMA YOLO11s and DINOv2 hybrid by development results, then confirmed 49 correct detections on new photos. Precision was 74.2%, recall was 47.6%, and counting MAE was 1.578 compared with 1.933 for the previous dashboard model.
+- Integrated the checksum-verified classifier and its backup. The new model reproduced all nine frozen predictions. Two real browser scans verified corrections, ten CSV rows, SQLite integrity, refresh, cancellation and the narrow layout.
+- All 67 tests passed in this checkout, and the runtime dependency check passed. Deployment stays paused. [Presentation model evidence](documentation/presentation-model-selection.md)

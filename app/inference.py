@@ -24,6 +24,7 @@ class DetectionMode(StrEnum):
     CROWDED = "crowded"
     ENHANCED = "enhanced"
     AUTOMATIC = "automatic"
+    PRESENTATION = "presentation"
 
 
 MODE_MANIFESTS = {
@@ -117,6 +118,7 @@ class InferenceService:
         enhanced_detector: Detector | None = None, automatic_detector: Detector | None = None,
     ):
         from app.automatic import AutomaticDetector
+        from app.presentation_detector import PresentationDetector
 
         overrides = {
             DetectionMode.STANDARD: detector,
@@ -133,6 +135,10 @@ class InferenceService:
                 self._detectors[DetectionMode.CROWDED],
                 self._detectors[DetectionMode.ENHANCED],
             )
+        )
+        self._detectors[DetectionMode.PRESENTATION] = PresentationDetector(
+            self._detectors[DetectionMode.ENHANCED], ROOT / "model" / "presentation-manifest.json",
+            MODE_MANIFESTS[DetectionMode.ENHANCED], ROOT / "weights",
         )
 
     def predict(self, upload: bytes, *, mode: DetectionMode = DetectionMode.STANDARD) -> Prediction:

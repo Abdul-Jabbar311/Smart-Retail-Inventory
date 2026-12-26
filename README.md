@@ -19,12 +19,12 @@ On Windows with Python 3.11 registered in the Python launcher and no existing `.
 From the project folder in the prepared Windows workspace, run the following command using the environment that already contains the CPU detector.
 
 ```powershell
-.\outputs\day3\venv\Scripts\python.exe -m streamlit run frontend\streamlit_app.py --server.address 127.0.0.1 --server.port 8502 --server.headless true
+.\outputs\day3\venv\Scripts\python.exe -m streamlit run frontend\streamlit_app.py --server.address 127.0.0.1 --server.port 8503 --server.headless true
 ```
 
-Open [http://127.0.0.1:8502](http://127.0.0.1:8502) in your browser. Start with **Scan Shelf**, upload a JPEG or PNG, and correct any AI counts before confirming. **Dashboard** shows approved quantities and alerts, and **Inventory** lets you search and filter stock. Compare predictions and approved counts in **Scan History**, then download a CSV from **Reports**.
+Open [http://127.0.0.1:8503](http://127.0.0.1:8503) in your browser. Start with **Scan Shelf**, upload a JPEG or PNG, and correct any AI counts before confirming. **Dashboard** shows approved quantities and alerts, and **Inventory** lets you search and filter stock. Compare predictions and approved counts in **Scan History**, then download a CSV from **Reports**.
 
-A fresh Python 3.11 environment can install the runtime with `python -m pip install -r requirements.txt`. The detector also needs the local checkpoint specified by [the dashboard model manifest](model/enhanced-manifest.json). SQLite creates a local database on first launch. See the [dashboard guide](documentation/dashboard.md) for a manual check and the file guide.
+A fresh Python 3.11 environment can install the runtime with `python -m pip install -r requirements.txt`. Run the presentation detector with the two verified local files referenced by the [presentation manifest](model/presentation-manifest.json) and [IIMA localizer manifest](model/enhanced-manifest.json). SQLite creates a local database on first launch. See the [dashboard guide](documentation/dashboard.md) for a manual check and the file guide.
 
 The [Day 6 model comparison](documentation/balanced-evaluation.md) records five-brand label coverage, the licensed shelf sources, and performance on the original and crowded development photos.
 
@@ -32,7 +32,9 @@ The [data-focused follow-up](documentation/data-focused-evaluation.md) compares 
 
 The [Roboflow bottle expansion](documentation/roboflow-bottles-evaluation.md) records how polygon labels were converted to detection boxes and how the extra cooler scenes were screened for training.
 
-Scan Shelf uses the 800-pixel IIMA YOLO11s model for every photo. Review the AI count for each of the five brands before confirming a scan. The complete ten-photo evaluation, including weak results and model timings, is available in the prepared workspace under `outputs/day6/unified-study/fresh-results/`. [Detector evidence and limitations](documentation/automatic-shelf-evaluation.md)
+Scan Shelf uses IIMA YOLO11s to find products and DINOv2 to check uncertain brands. Review the AI count for each of the five brands before confirming a scan. The complete ten-photo evaluation, including weak results and model timings, is available in the prepared workspace under `outputs/day6/unified-study/fresh-results/`. [Detector evidence and limitations](documentation/automatic-shelf-evaluation.md)
+
+The [presentation model report](documentation/presentation-model-selection.md) contains the model comparisons, fresh test results, limitations, and a live demonstration walkthrough.
 
 ## Development progress
 

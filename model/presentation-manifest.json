@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "model_id": "retail-yolo11s-iima-dinov2-v1",
+  "brands": [
+    "Coca-Cola",
+    "Pepsi",
+    "Sprite",
+    "Fanta",
+    "7UP",
+    "Other"
+  ],
+  "localizer": {
+    "model_id": "retail-yolo11s-iima-v2",
+    "config_sha256": "31fb2cedf172ac8dc5260ebc0c95df96cebd4c587fd8b9b794968f43d7a9f259"
+  },
+  "brand_classifier": {
+    "file": "day6/retail-dinov2-brand-v1.pt",
+    "backup": "day6/backup/retail-dinov2-brand-v1.pt",
+    "format": "TorchScript CPU",
+    "bytes": 88317494,
+    "sha256": "51c13d86a7fcd379efd9fdb6caae29a1e45cadfa9e95ca987f94a018103053c7",
+    "encoder_source": "https://huggingface.co/facebook/dinov2-small/tree/ed25f3a31f01632728cabb09d1542f84ab7b0056",
+    "encoder_license": "Apache-2.0",
+    "head_sha256": "1eca5644eebcf5d3f6565965f38032b4894d3411d7fbc38fdc0ce637979993af"
+  }
+}
