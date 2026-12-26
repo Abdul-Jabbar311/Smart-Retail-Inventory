@@ -1,6 +1,6 @@
 """Verified two-stage CPU detector for the presentation scan workflow."""
 
-from collections.abc import Callable, Sequence
+from collections.abc import Sequence
 from dataclasses import dataclass
 from hashlib import sha256
 import json
@@ -136,23 +136,17 @@ def _refine(
 class PresentationDetector:
     """Find products with IIMA YOLO11s and verify lower-confidence brands with DINOv2."""
 
-    def __init__(
-        self, localizer: Localizer, manifest: Path, localizer_manifest: Path, weights_root: Path,
-        *, prepare_weights: Callable[[], None] | None = None,
-    ):
+    def __init__(self, localizer: Localizer, manifest: Path, localizer_manifest: Path, weights_root: Path):
         self._localizer = localizer
         self._manifest = manifest
         self._localizer_manifest = localizer_manifest
         self._weights_root = weights_root
-        self._prepare_weights = prepare_weights
         self._loaded: _Profile | None = None
         self._lock = Lock()
 
     def detect(self, image: Image.Image) -> tuple[str, tuple[Detection, ...]]:
         with self._lock:
             if self._loaded is None:
-                if self._prepare_weights is not None:
-                    self._prepare_weights()
                 self._loaded = _load_profile(self._manifest, self._localizer_manifest, self._weights_root)
             profile = self._loaded
             model, proposals = self._localizer.detect(image, imgsz=800, confidence=0.05)

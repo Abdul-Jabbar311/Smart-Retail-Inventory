@@ -9,8 +9,8 @@ import streamlit as st
 from sqlalchemy.exc import SQLAlchemyError
 from streamlit.errors import StreamlitAuthError, StreamlitSecretNotFoundError
 
-from app.hosting import HostedArtifacts, HostedConfigurationError, approved_reviewer, hosted_database
-from app.inference import InferenceService
+from app.hosting import CLOUD_MANIFEST, HostedArtifacts, HostedConfigurationError, approved_reviewer, hosted_database
+from app.inference import InferenceService, YoloDetector
 from app.inventory import InventoryService
 from app.storage import DEFAULT_DATABASE, InventoryStorageError, InventoryStore
 from frontend.components import icon
@@ -26,13 +26,13 @@ SOURCE_LINK = "[Source code and license](https://github.com/Abdul-Jabbar311/Smar
 def services(location: str, artifacts: HostedArtifacts | None = None):
     if artifacts is not None:
         database = hosted_database(location)
-        prepare_weights = artifacts.prepare
+        presentation_detector = YoloDetector(CLOUD_MANIFEST, prepare_weights=artifacts.prepare)
     else:
         path = Path(location)
         database = ROOT / path if not path.is_absolute() else path
-        prepare_weights = None
+        presentation_detector = None
     store = InventoryStore(database)
-    return store, InventoryService(store, InferenceService(prepare_weights=prepare_weights))
+    return store, InventoryService(store, InferenceService(presentation_detector=presentation_detector))
 
 
 def setting(name: str) -> str:
