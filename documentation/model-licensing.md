@@ -1,0 +1,22 @@
+# Model licensing and release review
+
+The project owner approved licensing the project's original source under GNU AGPL version 3. The owner chose to keep the frozen pilot local while checkpoint distribution rights are unresolved. The release review applies to the exact model files listed in the two manifests.
+
+| Component or training material | Verified terms and decision |
+| --- | --- |
+| Application source | The project's original code is distributed under GNU AGPL v3. Third-party materials keep their own licenses. The hosted interface links to the project source. [Project license](../LICENSE) [AGPL section 13](https://spdx.org/licenses/AGPL-3.0-only.html) |
+| Ultralytics YOLO11s | Ultralytics offers the free AGPL route for open-source projects. Its release guidance calls for corresponding source and applicable custom weights when hosting a YOLO application. The localizer was fine-tuned from the earlier Soft Drinks Bottles checkpoint. [Ultralytics license](https://www.ultralytics.com/license) [Localizer manifest](../model/enhanced-manifest.json) |
+| Meta DINOv2 Small | The exact pinned encoder release is Apache 2.0. Keep its license and applicable notices with a future redistribution. The project's six-class head and TorchScript export incorporate the encoder and depend on their own training provenance. [Pinned encoder and license](https://huggingface.co/facebook/dinov2-small/tree/ed25f3a31f01632728cabb09d1542f84ab7b0056) [Upstream Apache license](https://github.com/facebookresearch/dinov2/blob/main/LICENSE) |
+| IIMA Retail v2 and Soft Drinks Bottles v12 | The original exports label these sources CC BY 4.0. Attribute iimacapstone and Soft Drink and describe relabeling, cropping, and resizing. Review third-party rights separately if any source material is shared. [IIMA v2](https://universe.roboflow.com/iimacapstone/inventory-display-tracking-in-retail-stores-using-computer-vision/dataset/2) [Soft Drinks Bottles](https://universe.roboflow.com/soft-drink/soft-drinks-bottles-vsyco) [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| SKU-110K training views | The publisher limits the dataset to the recipient's academic, noncommercial use. Twenty training files from 16 SKU-110K scene groups remain in the final 216-image snapshot. It supplied training views for the YOLO11s localizer and crop inputs for the DINOv2 brand head. Permission to distribute those trained checkpoints publicly under AGPL is unresolved. [Publisher terms](https://github.com/eg4000/SKU110K_CVPR19#dataset) |
+| Flickr training photos | The final snapshot includes an angled Pepsi shelf crop from Like_the_Grand_Canyon under CC BY-NC 2.0 and a Fanta fridge crop from Glen Bowman under CC BY-SA 2.0. The original works and their adapted photos retain their own terms. The noncommercial source requires separate clearance for an unrestricted artifact release. The additional Sprite crop is credited to Phillip Pessar and recorded as CC BY 2.0. [Pepsi source](https://www.flickr.com/photos/like_the_grand_canyon/27973109865/) [Fanta source](https://www.flickr.com/photos/10978503@N00/1469042173/) [Sprite source](https://www.flickr.com/photos/southbeachcars/53987440582/) [Creative Commons training guidance](https://creativecommons.org/using-cc-licensed-works-for-ai-training-2/) |
+| Inter font | The bundled font is distributed under its SIL Open Font License. The license and font are included together. [Font license](../frontend/static/Inter-OFL.txt) |
+
+The data card records other source credits and train, validation, and test uses. The local audit checked the final training group log, verified that all 20 recorded SKU-110K training files and labels are present, and traced the detector recipe and classifier export to the frozen files. The primary files and backups both matched the manifests.
+
+| Frozen artifact | SHA-256 |
+| --- | --- |
+| `retail-yolo11s-iima-v2.pt` | `6837d33efe27e1e22620e3e5fb2658a79d6e62c763dd4ef700f7bacee9f0f56c` |
+| `retail-dinov2-brand-v1.pt` | `51c13d86a7fcd379efd9fdb6caae29a1e45cadfa9e95ca987f94a018103053c7` |
+
+The training photos, labels, diagnostic uploads and affected checkpoints stay local. A future online release of this exact hybrid requires a documented permission decision for both training sources and the corresponding-source offer required for the hosted service. Publishing a different model would require a separately approved, release-cleared training and validation run. [Data card](data-card.md) [Model comparison](presentation-model-selection.md) [Deployment guide](deployment.md)

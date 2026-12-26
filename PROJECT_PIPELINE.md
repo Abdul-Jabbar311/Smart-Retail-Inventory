@@ -280,6 +280,14 @@ The planned Day 6 evaluation uses model predictions before any human corrections
 4. **Deploy the approved branch.** Configure Streamlit Community Cloud to use `main`, `frontend/streamlit_app.py`, and the tested Python version. Give authorized users access to shared writes. Keep anonymous demo edits temporary and label them as such.
 5. **Check the live app.** Use a second browser session to confirm model loading, permitted uploads, count corrections, alerts, CSV, and access rules. Check whether authorized records survive a restart. Record the verified URL, Git commit, model version, database schema version, and smoke-test results. Document how to recover with a known-good commit, compatible model, and compatible database schema.
 
+### Day 7 deployment preparation
+
+The pilot uses the frozen YOLO11s and DINOv2 hybrid. When configured for hosting, it retrieves the two checkpoints from a pinned artifact revision and checks their file sizes and SHA-256 digests before either loader runs. The detector, model ID, and human review rules are the same as in the local app.
+
+Local development still uses SQLite. The hosted entry point checks the reviewer's Google identity and email allowlist before opening a TLS connection to PostgreSQL. A separate command initializes the dedicated demo schema. The runtime role can read inventory and append reviewed scans. The host's model cache can be replaced without clearing approved stock history. A real hosted restart check is still pending.
+
+The Windows rehearsal loaded the frozen model and saved two approved scans through Chromium. Both were present after restart, and the ten CSV rows matched SQLite. The owner approved the project source license and chose a local pilot after the checkpoint distribution review. Streamlit Community Cloud is the first host to try if the distribution issue is resolved. [Licensing review](documentation/model-licensing.md) [Day 7 setup and hosted acceptance checks](documentation/deployment.md)
+
 ## 11. Practical Example
 
 Imagine a photo of shelf **S1** with tea boxes, juice bottles, and cracker bags. A shelf divider partly covers one identifiable tea box. The shopkeeper can see five tea boxes and two juice bottles in the photo. The cracker section is empty.

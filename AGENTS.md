@@ -18,3 +18,11 @@ Use simple English and follow this sequence for every project action, including 
 4. Stop and wait for the user's explicit confirmation before taking another action.
 
 Apply this rule to setup, coding, datasets, training, testing, GitHub, documentation, and deployment.
+
+## Continuous GitHub maintenance
+
+Keep GitHub current alongside development. Use the existing numbered work branches and one relevant issue and pull request per outcome. Reuse existing branches and reviews when possible. Review the changes, then commit and push meaningful updates regularly. Check GitHub Actions and resolve failures before requesting merge approval.
+
+After passing checks, merge into main only when the user has explicitly authorized that merge. Verify the remote main SHA and synchronize local main using a fast-forward from a clean checkout. Preserve pending reviews and existing working changes. Keep README.md, PROJECT_PROGRESS.md and PROJECT_PIPELINE.md current. Keep credentials, datasets, reviewer information and model weights out of Git.
+
+At the end of each major task, report the branch, commit SHA, pull request and actual CI results. Continue authorized maintenance and preparation without asking for separate approval for routine steps. Keep merge, deployment permissions, publication rights and paid services at their existing approval boundaries.

@@ -53,7 +53,7 @@
     letter-spacing: -.025em;
     white-space: nowrap;
 }
-.brand span:not(.brand-mark) {
+.brand strong + span {
     display: block;
     margin-top: .14rem;
     color: #b3c3c5;
@@ -61,15 +61,11 @@
     white-space: nowrap;
 }
 .brand .brand-mark {
-    display: grid;
-    place-items: center;
-    width: 2.35rem;
-    height: 2.35rem;
-    border-radius: 7px;
-    color: #dcfff0;
-    background: #195646;
-    border: 1px solid #28745f;
-    font-size: 1.34rem;
+    display: block;
+    flex: none;
+    width: 38px;
+    height: 38px;
+    object-fit: contain;
 }
 .st-key-workspace-navigation { gap: .28rem; }
 .st-key-workspace-navigation [data-testid="stPageLink"] a {

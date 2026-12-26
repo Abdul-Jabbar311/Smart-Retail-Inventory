@@ -57,7 +57,7 @@ def scan_shelf(shelf, inventory, history_page) -> None:
             except InvalidImage as error:
                 st.error(str(error))
             except ModelUnavailable:
-                st.error("The shelf detector could not load. Check its local weights and configuration, then retry.")
+                st.error("The shelf detector could not load. Check the model setup and try again.")
             except InferenceError:
                 st.error("The detector could not analyze this photo. Try another shelf photo.")
     if draft := st.session_state.get("shelf_review"):

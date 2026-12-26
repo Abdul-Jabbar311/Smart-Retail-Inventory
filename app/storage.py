@@ -1,12 +1,13 @@
-"""SQLAlchemy storage for the local SQLite inventory."""
+"""SQLAlchemy storage for the local and hosted inventory."""
 
 from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
-from sqlalchemy import Boolean, CheckConstraint, DateTime, ForeignKey, Integer, String
+from sqlalchemy import BigInteger, Boolean, CheckConstraint, DateTime, ForeignKey, Integer, String
 from sqlalchemy import create_engine, event, select
+from sqlalchemy.dialects.postgresql import insert as postgres_insert
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.engine import URL
 from sqlalchemy.exc import SQLAlchemyError
@@ -30,7 +31,7 @@ class ScanConflict(ValueError):
 
 
 class InventoryStorageError(RuntimeError):
-    """SQLite could not persist inventory."""
+    """The inventory database could not read or persist inventory."""
 
 
 @dataclass(frozen=True)
@@ -104,36 +105,52 @@ class _Count(_Base):
     __table_args__ = (CheckConstraint("predicted >= 0"), CheckConstraint("approved >= 0"))
     scan_sequence: Mapped[int] = mapped_column(ForeignKey("scans.sequence"), primary_key=True)
     product_id: Mapped[str] = mapped_column(ForeignKey("products.id"), primary_key=True)
-    predicted: Mapped[int]
-    approved: Mapped[int]
+    predicted: Mapped[int] = mapped_column(BigInteger)
+    approved: Mapped[int] = mapped_column(BigInteger)
 
 
 class InventoryStore:
-    def __init__(self, database: Path = DEFAULT_DATABASE):
-        database = Path(database)
-        database.parent.mkdir(parents=True, exist_ok=True)
-        self._engine = create_engine(URL.create("sqlite+pysqlite", database=str(database)))
-        event.listen(self._engine, "connect", self._enable_foreign_keys)
+    def __init__(self, database: Path | URL = DEFAULT_DATABASE, *, initialize: bool = False):
+        if isinstance(database, URL):
+            if database.drivername != "postgresql+psycopg":
+                raise InventoryStorageError("The hosted database must use PostgreSQL.")
+            self._insert = postgres_insert
+            self._engine = create_engine(
+                database, pool_pre_ping=True, pool_size=3, max_overflow=0, pool_timeout=10,
+                connect_args={"connect_timeout": 10, "prepare_threshold": None},
+            )
+        else:
+            path = Path(database)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            self._insert = sqlite_insert
+            self._engine = create_engine(URL.create("sqlite+pysqlite", database=str(path)))
+            event.listen(self._engine, "connect", self._enable_foreign_keys)
+            initialize = True
         self._sessions = sessionmaker(self._engine)
+        if initialize:
+            self._initialize()
+
+    def _initialize(self) -> None:
+        """Create the initial schema and seed the demo shelf."""
         try:
-            _Base.metadata.create_all(self._engine)
             with self._sessions.begin() as session:
-                session.execute(sqlite_insert(_Product).on_conflict_do_nothing(index_elements=["id"]), [
+                _Base.metadata.create_all(session.connection())
+                session.execute(self._insert(_Product).on_conflict_do_nothing(index_elements=["id"]), [
                     {"id": product.id, "name": product.name, "position": position}
                     for position, product in enumerate(PRODUCTS)
                 ])
-                session.execute(sqlite_insert(_Shelf).values(
+                session.execute(self._insert(_Shelf).values(
                     id=DEFAULT_SHELF_ID, name="Demo shelf",
                 ).on_conflict_do_nothing(index_elements=["id"]))
-                session.execute(sqlite_insert(_Assignment).on_conflict_do_nothing(
+                session.execute(self._insert(_Assignment).on_conflict_do_nothing(
                     index_elements=["shelf_id", "product_id"],
                 ), [
                     {"shelf_id": DEFAULT_SHELF_ID, "product_id": product.id, "threshold": DEFAULT_THRESHOLD}
                     for product in PRODUCTS
                 ])
-        except SQLAlchemyError as error:
+        except SQLAlchemyError:
             self.close()
-            raise InventoryStorageError("The local inventory database could not initialize.") from error
+            raise InventoryStorageError("The inventory database could not initialize.") from None
 
     @staticmethod
     def _enable_foreign_keys(connection, _record):
@@ -186,8 +203,10 @@ class InventoryStore:
 
     @staticmethod
     def _snapshot(scan: _Scan) -> Snapshot:
+        timestamp = scan.approved_at
+        timestamp = timestamp.astimezone(timezone.utc) if timestamp.tzinfo else timestamp.replace(tzinfo=timezone.utc)
         return Snapshot(
-            scan.scan_id, scan.shelf_id, scan.approved_at.replace(tzinfo=timezone.utc),
+            scan.scan_id, scan.shelf_id, timestamp,
             scan.model_version, scan.empty_shelf_confirmed,
             tuple(ScanCount(row.product_id, row.predicted, row.approved) for row in scan.counts),
         )
@@ -204,7 +223,7 @@ class InventoryStore:
             with self._sessions.begin() as session:
                 # The unique key settles competing writes before either can add counts.
                 sequence = session.execute(
-                    sqlite_insert(_Scan).values(
+                    self._insert(_Scan).values(
                         scan_id=scan_id, shelf_id=shelf_id, model_version=model_version,
                         approved_at=timestamp, empty_shelf_confirmed=empty_shelf_confirmed,
                     ).on_conflict_do_nothing(index_elements=["scan_id"]).returning(_Scan.sequence)
@@ -229,5 +248,5 @@ class InventoryStore:
                 session.add_all(_Count(scan_sequence=sequence, product_id=row.product_id,
                                        predicted=row.predicted, approved=row.approved) for row in counts)
                 return Snapshot(scan_id, shelf_id, timestamp, model_version, empty_shelf_confirmed, counts)
-        except SQLAlchemyError as error:
-            raise InventoryStorageError("The scan could not be saved. Inventory was left unchanged.") from error
+        except SQLAlchemyError:
+            raise InventoryStorageError("The scan could not be saved. Inventory was left unchanged.") from None
