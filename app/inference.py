@@ -1,6 +1,7 @@
 """Validate an upload and count detections from a replaceable model."""
 
 from dataclasses import dataclass
+from enum import StrEnum
 from io import BytesIO
 import json
 import math
@@ -12,10 +13,25 @@ from typing import Protocol
 from PIL import Image, ImageOps, JpegImagePlugin, PngImagePlugin
 
 from app.products import PRODUCTS, PRODUCT_BY_NAME, PRODUCT_IDS
-from model.detector_config import ROOT, configure_cpu, digest
+from model.detector_config import ROOT, configure_cpu, digest, is_empty_box
 
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024
 MAX_IMAGE_PIXELS = 16_000_000
+
+
+class DetectionMode(StrEnum):
+    STANDARD = "standard"
+    CROWDED = "crowded"
+    ENHANCED = "enhanced"
+    AUTOMATIC = "automatic"
+    PRESENTATION = "presentation"
+
+
+MODE_MANIFESTS = {
+    DetectionMode.STANDARD: ROOT / "model" / "manifest.json",
+    DetectionMode.CROWDED: ROOT / "model" / "crowded-manifest.json",
+    DetectionMode.ENHANCED: ROOT / "model" / "enhanced-manifest.json",
+}
 
 
 class InvalidImage(ValueError):
@@ -42,6 +58,7 @@ class Prediction:
     model_version: str
     image_size: tuple[int, int]
     detections: tuple[Detection, ...]
+    mode: DetectionMode = DetectionMode.STANDARD
 
     @property
     def counts(self) -> dict[str, int]:
@@ -96,13 +113,39 @@ def decode_image(upload: bytes) -> Image.Image:
 
 
 class InferenceService:
-    def __init__(self, detector: Detector | None = None):
-        self._detector = detector if detector is not None else YoloDetector()
+    def __init__(
+        self, detector: Detector | None = None, *, crowded_detector: Detector | None = None,
+        enhanced_detector: Detector | None = None, automatic_detector: Detector | None = None,
+    ):
+        from app.automatic import AutomaticDetector
+        from app.presentation_detector import PresentationDetector
 
-    def predict(self, upload: bytes) -> Prediction:
+        overrides = {
+            DetectionMode.STANDARD: detector,
+            DetectionMode.CROWDED: crowded_detector,
+            DetectionMode.ENHANCED: enhanced_detector,
+        }
+        self._detectors = {
+            mode: override if override is not None else YoloDetector(MODE_MANIFESTS[mode])
+            for mode, override in overrides.items()
+        }
+        self._detectors[DetectionMode.AUTOMATIC] = automatic_detector if automatic_detector is not None else (
+            AutomaticDetector(
+                self._detectors[DetectionMode.STANDARD],
+                self._detectors[DetectionMode.CROWDED],
+                self._detectors[DetectionMode.ENHANCED],
+            )
+        )
+        self._detectors[DetectionMode.PRESENTATION] = PresentationDetector(
+            self._detectors[DetectionMode.ENHANCED], ROOT / "model" / "presentation-manifest.json",
+            MODE_MANIFESTS[DetectionMode.ENHANCED], ROOT / "weights",
+        )
+
+    def predict(self, upload: bytes, *, mode: DetectionMode = DetectionMode.STANDARD) -> Prediction:
         with decode_image(upload) as image:
             try:
-                version, boxes = self._detector.detect(image)
+                mode = DetectionMode(mode)
+                version, boxes = self._detectors[mode].detect(image)
                 detections = tuple(boxes)
                 width, height = image.size
                 if not isinstance(version, str) or not version.strip() or len(version) > 100:
@@ -115,7 +158,7 @@ class InferenceService:
                         or not (0 <= left < right <= width and 0 <= top < bottom <= height)
                     ):
                         raise ValueError("The detector returned an invalid box.")
-                return Prediction(version, image.size, detections)
+                return Prediction(version, image.size, detections, mode)
             except InferenceError:
                 raise
             except Exception as error:
@@ -176,7 +219,7 @@ class YoloDetector:
     """Load and reuse a trusted local checkpoint. Serialize predictions on this instance."""
 
     def __init__(self, manifest: Path | None = None):
-        self._manifest = manifest if manifest is not None else ROOT / "model" / "manifest.json"
+        self._manifest = manifest if manifest is not None else MODE_MANIFESTS[DetectionMode.STANDARD]
         self._lock = Lock()
         self._loaded = None
 
@@ -194,12 +237,19 @@ class YoloDetector:
         except Exception as error:
             raise ModelUnavailable("The verified checkpoint could not load on the CPU.") from error
 
-    def detect(self, image: Image.Image) -> tuple[str, tuple[Detection, ...]]:
+    def detect(
+        self, image: Image.Image, *, imgsz: int | None = None, confidence: float | None = None,
+    ) -> tuple[str, tuple[Detection, ...]]:
         with self._lock:
             if self._loaded is None:
                 self._loaded = self._load()
             spec, model = self._loaded
-            result, = model.predict(source=image, **spec.options)
+            options = spec.options.copy()
+            if imgsz is not None:
+                options["imgsz"] = imgsz
+            if confidence is not None:
+                options["conf"] = confidence
+            result, = model.predict(source=image, **options)
             detections = []
             for row, class_index, confidence in zip(
                 result.boxes.xyxy.tolist(), result.boxes.cls.tolist(),
@@ -210,6 +260,8 @@ class YoloDetector:
                 index = int(class_index)
                 if index != class_index:
                     raise ValueError("Invalid detector class index.")
+                if is_empty_box(row) and 0 <= confidence <= 1:
+                    continue
                 product = PRODUCT_BY_NAME[spec.classes[index]]
                 detections.append(Detection(product.id, confidence, tuple(row)))
             return spec.version, tuple(detections)

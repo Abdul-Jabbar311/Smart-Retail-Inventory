@@ -5,14 +5,15 @@ import logging
 
 import streamlit as st
 
-from app.inference import InferenceError, InvalidImage, ModelUnavailable
+from app.inference import DetectionMode, InferenceError, InvalidImage, ModelUnavailable
 from app.inventory import InvalidCounts, ReviewRequired
 from app.storage import InventoryStorageError, ScanConflict
 from frontend.components import page_title, table
-from frontend.presentation import PRODUCT_NAMES, photo_previews
+from frontend.presentation import NUMBERED_LABEL_THRESHOLD, PRODUCT_NAMES, photo_previews
 
 LOG = logging.getLogger(__name__)
 REVIEW_CONFIDENCE = 0.60
+SMALL_IMAGE_LONG_EDGE = 640
 
 
 def clear_review(reset_upload: bool = False) -> None:
@@ -37,6 +38,7 @@ def scan_shelf(shelf, inventory, history_page) -> None:
         st.caption("JPEG or PNG, up to 10 MiB and 16 million pixels.")
     with upload_panel, st.container(border=True, key="upload"):
         st.subheader("Shelf photo")
+        draft = st.session_state.get("shelf_review")
         upload = st.file_uploader(
             "Drag and drop or browse for a shelf photo",
             type=["jpg", "jpeg", "png"], help="Upload one JPEG or PNG, up to 10 MiB and 16 million pixels.",
@@ -44,17 +46,18 @@ def scan_shelf(shelf, inventory, history_page) -> None:
         )
         analyze_key = f"analyze_{upload.file_id}" if upload is not None else "analyze_pending"
         if st.button("Analyze photo", key=analyze_key, type="primary", icon=":material/center_focus_strong:",
-                     disabled=upload is None):
+                     disabled=upload is None or draft is not None):
             clear_review()
             try:
                 with st.spinner("Detecting products in your photo…", show_time=True):
                     content = upload.getvalue()
-                    review = inventory.prepare_review(shelf.id, content)
+                    review = inventory.prepare_review(shelf.id, content, mode=DetectionMode.PRESENTATION)
                     st.session_state.shelf_review = (review, *photo_previews(content, review.prediction))
+                st.rerun()
             except InvalidImage as error:
                 st.error(str(error))
             except ModelUnavailable:
-                st.error("The detector could not load. Check the local model weights and configuration, then restart the app.")
+                st.error("The shelf detector could not load. Check its local weights and configuration, then retry.")
             except InferenceError:
                 st.error("The detector could not analyze this photo. Try another shelf photo.")
     if draft := st.session_state.get("shelf_review"):
@@ -64,7 +67,9 @@ def scan_shelf(shelf, inventory, history_page) -> None:
 def show_review(inventory, review, original, annotated) -> None:
     with st.container(border=True, key="comparison"):
         st.subheader("Detection preview")
-        st.caption("Boxes show the AI's proposed detections and confidence scores.")
+        st.caption(f"Model {review.prediction.model_version}")
+        if max(review.prediction.image_size) <= SMALL_IMAGE_LONG_EDGE:
+            st.info("This photo is small. Check for missed bottles and unreadable labels. A closer photo helps on crowded shelves.")
         original_column, detected_column = st.columns(2)
         with original_column:
             st.markdown("**Original photo**")
@@ -78,18 +83,24 @@ def show_review(inventory, review, original, annotated) -> None:
             st.warning(f"Check {uncertain} of {len(detections)} detections below {REVIEW_CONFIDENCE:.0%} confidence.")
         with st.expander(f"Detected boxes ({len(detections)})"):
             if detections:
+                if len(detections) > NUMBERED_LABEL_THRESHOLD:
+                    st.caption("Numbered markers on the photo match these rows. Tight areas may show box outlines only.")
                 table(
                     "Detected product boxes",
-                    ("Product", "Model confidence", "Review flag"),
-                    ((escape(PRODUCT_NAMES[box.product_id]), f"{box.confidence:.0%}",
-                      "Check detection" if box.confidence < REVIEW_CONFIDENCE else "—") for box in detections),
+                    ("#", "Product", "Model confidence", "Review flag"),
+                    ((str(index), escape(PRODUCT_NAMES[box.product_id]), f"{box.confidence:.0%}",
+                      "Check detection" if box.confidence < REVIEW_CONFIDENCE else "—")
+                     for index, box in enumerate(detections, start=1)),
                 )
             else:
                 st.info("The model found no matching products. Check the photo before approving zero counts.")
     predictions = review.prediction.counts
     with st.container(key="review-panel"), st.form(f"review_{review.scan_id}", enter_to_submit=False):
         st.subheader("Verify quantities")
-        st.caption("Enter the number of visible units for every brand. The approved counts will replace this shelf's current counts.")
+        st.caption(
+            "Count each identifiable bottle or can once. Exclude outer multipacks when their contents cannot be "
+            "counted individually. The approved counts replace this shelf's current counts."
+        )
         brand, predicted, approved = st.columns([1.5, 1, 1.15], vertical_alignment="center")
         brand.markdown("**Brand**")
         predicted.markdown("**AI prediction**")

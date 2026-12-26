@@ -311,6 +311,21 @@
 .st-key-upload [data-testid="stFileUploaderDropzoneInstructions"] [data-testid="stIconMaterial"] {
     color: var(--retail-accent);
 }
+.st-key-detection-mode label:has(input[type="radio"]) {
+    margin: 0;
+    padding: .46rem .65rem;
+    border: 1px solid var(--retail-border);
+    border-radius: 5px;
+    background: #fafcfb;
+}
+.st-key-detection-mode label:has(input[type="radio"]:checked) {
+    border-color: #77a694;
+    background: #edf6f1;
+}
+.st-key-detection-mode label:has(input[type="radio"]):focus-within {
+    outline: 2px solid var(--retail-focus);
+    outline-offset: 2px;
+}
 .st-key-comparison [data-testid="stImage"] img {
     border: 1px solid var(--retail-border);
     border-radius: 6px;

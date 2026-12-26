@@ -135,6 +135,60 @@ Each scan is a fresh snapshot of the shelf. The database retains the original pr
 - **How.** Streamlit provides page routes and keeps the pending photo and review in session state. Reusable CSS and HTML components style the navigation, responsive tables, and status badges. The UI keeps the existing detector, Pillow previews, approval service, SQLite storage, Altair chart, and CSV serializer. The 60% review flag helps the reviewer find uncertain boxes and leaves the manifest's detection cutoff unchanged. [Dashboard workflow and file guide](documentation/dashboard.md)
 - **Day 6 pending.** Additional online data collection, retraining, and final test evaluation will follow the approved roadmap.
 
+### Day 6 crowded-shelf development
+
+The study added permission-cleared shelf scenes and same-scene training crops. It compared 416, 640, 960, and 1280 inputs and overlapping SAHI slices with the original and retrained detector weights. On the crowded development set, the selected recipe matched 64 of 109 products and reached 3.16 count MAE. The independent final test remains pending. [Day 6 evaluation](documentation/evaluation.md)
+
+#### Balanced five-brand follow-up
+
+The follow-up retained the original training examples and limited repeated crowded crops. It added five reviewed training scenes, corrected brand labels in a copy of crowded validation, and compared five-brand detection on both development sets. No candidate passed the combined validation checks, so the current dashboard detector stays active. [Balanced evaluation](documentation/balanced-evaluation.md)
+
+#### Data-focused detector comparison
+
+Expanded the training data and corrected inherited brand labels in a reviewed 127-photo snapshot. Compared both YOLO11 models at the fixed dashboard and crowded reference settings. The crop-classifier experiment measured both localization and brand errors. The existing YOLO11n remains active because every candidate fell short of the development gate. [Data-focused evaluation](documentation/data-focused-evaluation.md)
+
+A development check tried an automatic retry at 960 pixels when the live model found several small product candidates at 416 pixels. The signal missed all seven crowded photos. The fixed 960-pixel pass also increased counting error for this checkpoint. The dashboard continues to use 416 pixels while more real shelf examples are reviewed. [Automatic settings check](documentation/data-focused-evaluation.md#automatic-inference-settings-check)
+
+#### Roboflow bottle expansion
+
+The Roboflow v12 polygon labels were converted to five-brand detection boxes. Scene review and duplicate checks produced a 196-image training split with separate simple and crowded development photos. Both YOLO11 models were trained and compared at 416, 640, and 960 pixels. The existing YOLO11n stays active because every candidate fell short of the development gate. The final test remains sealed. [Roboflow bottle evaluation](documentation/roboflow-bottles-evaluation.md)
+
+#### Selectable Scan Shelf modes
+
+Scan Shelf offers the existing YOLO11n at 416 pixels in Standard Mode and the Roboflow YOLO11s at 640 pixels in Crowded Shelf Mode. The preview identifies the mode and model used. Human confirmation writes the approved quantities and the exact model version to the existing SQLite scan record. The locked profiles were evaluated on the same eight independent photos. The test set covers smaller scenes, so the crowded shelf comparison comes from development photos. [Modes and final evaluation](documentation/scan-modes.md)
+
+#### Shelf-row follow-up
+
+Compared 640 and 960 full-frame inputs, overlapping fixed sections, and automatic shelf-row crops on the same labeled development photos. Combining automatic crops with the full frame matched 72 of 125 crowded products compared with 60 for the current mode. The gain came from one photo, added false boxes, and cost about nine times as much CPU time. Full-width bands and manually marked rows also added false boxes. The dashboard keeps its two verified profiles and human review. [Results and examples](documentation/shelf-row-follow-up.md)
+
+#### Presentation detector review
+
+Revalidated the 196 training images, isolated localization and brand errors, and compared new confidence cutoffs with the same checkpoint on all 14 development photos. The 20% trial recovered 13 extra correct crowded detections and also added 12 false detections. Screened 41 licensed candidate files and reserved an 11-image shortlist pending complete labels and retail 7UP coverage. Model selection and the independent comparison are pending. [Presentation evidence and handoff](documentation/presentation-detector-review.md)
+
+#### IIMA retail shelf expansion
+
+Validated all 281 IIMA image-label pairs and added 20 reviewed views to training. Compared fine-tuned YOLO11n and YOLO11s, then froze the 800-pixel YOLO11s candidate for an independent 12-photo benchmark. It improved crowded counting overall, but Pepsi recall fell on the independent comparison. Both active modes stay in service. The IIMA candidate was also verified in an isolated dashboard. [Method and results](documentation/iima-retail-follow-up.md)
+
+#### Enhanced Mode comparison
+
+Added the frozen 800-pixel IIMA YOLO11s as a third selectable mode for local comparison. Its manifest uses the existing model loader, and all three modes require human review. The local demo includes the complete 12-photo evaluation set. [Browser verification and comparison](documentation/iima-retail-follow-up.md#experimental-local-comparison)
+
+#### Unified shelf detection
+
+Scan Shelf presents one upload workflow with the verified 800-pixel IIMA YOLO11s manifest. The 800/960-pixel routing and overlap experiment improved crowded development counts but raised independent count error from 0.92 to 1.06. The experiment remains available for offline evaluation. Box labels avoid overlapping, and dense previews link numbers to the detection table. A reviewer confirms the five counts before the existing service stores the scan and model version. [Comparison and data audit](documentation/automatic-shelf-evaluation.md)
+
+#### Model selection for the presentation
+
+Compared COCO-pretrained Faster R-CNN and RT-DETRv2, a custom five-brand Faster R-CNN, and DINOv2 brand classification. The selected local pipeline keeps strong YOLO11s predictions and checks uncertain crops with DINOv2. On nine fresh photos it matched 49 of 103 units, compared with 33 for the prior dashboard model. The frontend still has a single upload and approval workflow, and it stores the new version in the existing scan records. [Selection evidence and demonstration](documentation/presentation-model-selection.md)
+
+#### Low-resolution shelf diagnosis
+
+The attached 547 ? 365 photo exposed missed product proposals and unresolved brand errors. The frozen overlapping-view candidate improved development performance but left the fresh and diagnostic scans unchanged. The presentation detector remains the active automatic profile. Scan Shelf flags small images and asks the reviewer to check for missed bottles before approval. [Detailed diagnosis](documentation/low-resolution-shelf-diagnostic.md)
+
+#### Packaging and missed product follow-up
+
+The supplied shelf photo reproduced the reported dashboard counts and exposed second-row Pepsi proposal and brand failures. Outer 7UP multipacks were excluded from individual counts. Recovery from label-centered crops and row support improved some matches but worsened a real-shelf holdout and failed the development gate. The existing hybrid remains the single automatic mode. The review now clarifies how to count identifiable units and multipacks. [Final Day 6 comparison](documentation/packaging-follow-up.md)
+
 ## 6. System Architecture
 
 Model development happens before the application uses the detector. The approved model and its manifest connect the two parts. Inside the running app, Streamlit calls Python services for predictions, stock rules, and storage. The storage service uses SQLite locally and PostgreSQL in the hosted environment.

@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "task": "detect",
+  "classes": [
+    "Coca-Cola",
+    "Pepsi",
+    "Sprite",
+    "Fanta",
+    "7UP"
+  ],
+  "runtime": {
+    "python": "3.11.18",
+    "torch": "2.12.0+cpu",
+    "torchvision": "0.27.0+cpu",
+    "ultralytics": "8.4.251",
+    "device": "cpu",
+    "cpu_threads": 4
+  },
+  "model_id": "retail-yolo11s-roboflow-v12-640",
+  "checkpoint": {
+    "path": "weights/day6/retail-yolo11s-roboflow-v12-640.pt",
+    "backup": "weights/day6/backup/retail-yolo11s-roboflow-v12-640.pt",
+    "sha256": "f285f4a43fed420d839c267e5ff5ce6a87fd0cda46620053ff579c9a8eb92647",
+    "bytes": 19161754,
+    "source": "Local Day 6 Soft Drinks Bottles v12 fine-tune",
+    "license": "AGPL-3.0"
+  },
+  "inference": {
+    "imgsz": 640,
+    "rect": false,
+    "confidence": 0.3,
+    "nms_iou": 0.5,
+    "agnostic_nms": true,
+    "max_det": 200
+  }
+}

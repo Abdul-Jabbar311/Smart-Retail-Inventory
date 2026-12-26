@@ -1,6 +1,7 @@
 import json
 from hashlib import sha256
 from io import BytesIO
+from types import SimpleNamespace
 
 from PIL import Image
 import pytest
@@ -38,6 +39,42 @@ def test_predict_returns_all_five_counts_and_boxes():
     assert result.model_version == "detector-test-v1"
     assert result.detections == boxes
     assert result.counts == {"coca_cola": 2, "pepsi": 0, "sprite": 0, "fanta": 0, "seven_up": 1}
+
+
+def test_unavailable_crowded_mode_never_falls_back_to_standard():
+    class MissingCrowdedDetector:
+        def detect(self, _image):
+            raise ModelUnavailable("Missing crowded checkpoint.")
+
+    standard = FakeDetector()
+    service = inference.InferenceService(standard, crowded_detector=MissingCrowdedDetector())
+    with pytest.raises(ModelUnavailable, match="Missing crowded checkpoint"):
+        service.predict(upload(), mode=inference.DetectionMode.CROWDED)
+    assert not standard.calls
+    assert service.predict(upload()).mode == inference.DetectionMode.STANDARD
+
+
+def test_unavailable_enhanced_mode_never_falls_back_to_other_detectors():
+    class MissingEnhancedDetector:
+        def detect(self, _image):
+            raise ModelUnavailable("Missing enhanced checkpoint.")
+
+    standard, crowded = FakeDetector(), FakeDetector()
+    service = inference.InferenceService(standard, crowded_detector=crowded,
+                                         enhanced_detector=MissingEnhancedDetector())
+    with pytest.raises(ModelUnavailable, match="Missing enhanced checkpoint"):
+        service.predict(upload(), mode=inference.DetectionMode.ENHANCED)
+    assert not standard.calls and not crowded.calls
+
+
+def test_unknown_mode_never_runs_any_detector():
+    standard, crowded, enhanced = FakeDetector(), FakeDetector(), FakeDetector()
+    service = inference.InferenceService(standard, crowded_detector=crowded, enhanced_detector=enhanced)
+    with pytest.raises(InferenceError):
+        service.predict(upload(), mode="unknown")
+    assert not standard.calls
+    assert not crowded.calls
+    assert not enhanced.calls
 
 
 def test_jpeg_orientation_is_corrected_before_inference():
@@ -118,6 +155,25 @@ def test_model_failure_is_an_error():
 
     with pytest.raises(InferenceError, match="could not process"):
         inference.InferenceService(FailingDetector()).predict(upload())
+
+
+def test_yolo_clipped_empty_box_keeps_the_other_detections(monkeypatch):
+    def fake_tensor(rows):
+        return SimpleNamespace(tolist=lambda: rows)
+
+    model_output = SimpleNamespace(boxes=SimpleNamespace(
+        xyxy=fake_tensor([[10, 4, 10, 12], [1, 2, 5, 12]]),
+        cls=fake_tensor([0.0, 1.0]),
+        conf=fake_tensor([0.8, 0.7]),
+    ))
+    model = SimpleNamespace(predict=lambda **kwargs: [model_output])
+    spec = SimpleNamespace(classes=("Coca-Cola", "Pepsi"), options={}, version="detector-test-v1")
+    detector = inference.YoloDetector()
+    monkeypatch.setattr(detector, "_load", lambda: (spec, model))
+
+    result = inference.InferenceService(detector).predict(upload())
+
+    assert result.detections == (Detection("pepsi", 0.7, (1, 2, 5, 12)),)
 
 
 @pytest.fixture
