@@ -153,3 +153,9 @@
 - Selected the IIMA YOLO11s and DINOv2 hybrid by development results, then confirmed 49 correct detections on new photos. Precision was 74.2%, recall was 47.6%, and counting MAE was 1.578 compared with 1.933 for the previous dashboard model.
 - Integrated the checksum-verified classifier and its backup. The new model reproduced all nine frozen predictions. Two real browser scans verified corrections, ten CSV rows, SQLite integrity, refresh, cancellation and the narrow layout.
 - All 67 tests passed in this checkout, and the runtime dependency check passed. Deployment stays paused. [Presentation model evidence](documentation/presentation-model-selection.md)
+
+### Day 6 exact low-resolution shelf follow-up
+
+- Reviewed the supplied 547 ? 365 JPEG in an isolated browser and verified both model stages. The dashboard matched 8 of 28 confirmed units and missed 20 in scored regions. Ambiguous areas stay outside the scores.
+- Verified nine new licensed photos with 36 labeled products after excluding two reused scenes. The frozen overlapping-view candidate returned identical boxes in the new tests. The production model and weights stay active.
+- Added a low-resolution review notice. Chromium verified it on the attachment and cancelled the diagnostic scan. Two separate workflow scans verified SQLite and CSV. All 67 tests and the runtime dependency check passed. [Diagnostic and before-and-after comparison](documentation/low-resolution-shelf-diagnostic.md)

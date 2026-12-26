@@ -13,6 +13,7 @@ from frontend.presentation import NUMBERED_LABEL_THRESHOLD, PRODUCT_NAMES, photo
 
 LOG = logging.getLogger(__name__)
 REVIEW_CONFIDENCE = 0.60
+SMALL_IMAGE_LONG_EDGE = 640
 
 
 def clear_review(reset_upload: bool = False) -> None:
@@ -67,6 +68,8 @@ def show_review(inventory, review, original, annotated) -> None:
     with st.container(border=True, key="comparison"):
         st.subheader("Detection preview")
         st.caption(f"Model {review.prediction.model_version}")
+        if max(review.prediction.image_size) <= SMALL_IMAGE_LONG_EDGE:
+            st.info("This photo is small. Check for missed bottles and unreadable labels. A closer photo helps on crowded shelves.")
         original_column, detected_column = st.columns(2)
         with original_column:
             st.markdown("**Original photo**")
