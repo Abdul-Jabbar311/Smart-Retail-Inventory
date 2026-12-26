@@ -8,7 +8,7 @@
 | 4 | Inventory service | Complete | 53 local tests, a CPU model swap, and a SQLite restart smoke test passed. [Backend evidence](documentation/backend.md#verified-results) [Issue #5](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/issues/5) | Approved and merged. [PR #6](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/pull/6) |
 | 5 | Dashboard | Complete | Five-page dashboard verified on desktop and phone. [Dashboard results](documentation/dashboard.md#verified-results) [Merged PR #8](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/pull/8) | Maintain the verified design. |
 | 6 | Evaluation and CI | Complete | The frozen hybrid and one automatic mode were approved for supervised use. [Final Day 6 results](documentation/packaging-follow-up.md) [Merged PR #10](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/pull/10) | Keep the selected model frozen for Day 7. |
-| 7 | Online deployment | In Progress | The release-cleared checkpoint and browser rehearsal passed verification for a supervised pilot. [Model comparison](documentation/cloud-pilot.md) [Issue #11](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/issues/11) | Publish the approved checkpoint, configure hosting accounts, and verify the live workflow. |
+| 7 | Online deployment | Live pilot | Streamlit serves the approved reviewer workflow over Neon Free. Verified Google sign-in, real shelf detection, and a corrected PostgreSQL scan. [Live pilot](https://smart-retail-inventory-pilot.streamlit.app/) [Verification](documentation/deployment.md#verified-live-pilot) [Issue #11](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/issues/11) | Finish any remaining hosted acceptance checks listed in the deployment guide. |
 | 8 | Release and viva | Pending | — | Rehearse submission. |
 
 ## Day 1 workspace evidence
@@ -194,3 +194,10 @@
 - Verified the hosted application services against the restricted Neon Free role over TLS. Loaded the checksum-verified public model from a fresh cache and ran inference with the real backend. Inventory history was unchanged by that check.
 - Configured Google sign-in for the single approved test account. Saved the provider settings in Streamlit secrets and submitted the deployment from `main` using Python 3.11.
 - Streamlit's first build reached the entry file but failed at `import app.hosting`. Reproduced the missing `app` package with an isolated Python import path. The entry file now adds the repository root before it imports project code. CI exercises the same import-path conditions on the hosted sign-in screen. Hosted login, inventory updates, mobile layout, CSV, and restart verification remain pending.
+
+### Day 7 live pilot verification
+
+- Merged [PR #15](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/pull/15) after six checks passed. The new `main` passed all three checks. Verified the public sign-in page and the read-only access gate, then completed an approved Google sign-in in Edge.
+- Fixed the PostgreSQL connection by making the runtime use Streamlit's Linux CA bundle, with certificate and hostname verification still enabled. The dashboard opened and produced annotated detections using `retail-yolo11n-release-v1` on the uploaded image.
+- Used the approved backend and a licensed reference photo to verify a real Neon snapshot. Saved five visible units after count correction. A repeat approval kept one record. Low-stock and out-of-stock rules, the five-row CSV, and an independent database reconnection passed. [Hosted verification](documentation/deployment.md#verified-live-pilot)
+- After the owner-approved reboot request, the browser reconnected and displayed the same scan in History and Reports. The report showed the corrected units and stock badges. The reports controls were present in a 516-pixel browser window. The browser file download still needs a check on the hosted app.

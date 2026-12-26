@@ -296,6 +296,10 @@ The app routes local scans to the original hybrid and hosted scans to the exact 
 
 The entry file adds the repository root to Python's import path before loading the inventory and detection packages. Streamlit Community Cloud's first launch failed at that import. The CI sign-in check now starts Python in isolation with the `frontend/` directory on the import path to exercise the same startup conditions.
 
+### Live supervised pilot
+
+Streamlit runs the dashboard and its model even when the project laptop is off. Google verifies the reviewer. The app checks the account against its allowlist, then connects to the separate Neon PostgreSQL database. `SSL_CERT_FILE` points the cloud process to the host's CA bundle so PostgreSQL can verify the certificate and hostname. Approved stock is stored in Neon and remains available independently of the app process. [Live pilot](https://smart-retail-inventory-pilot.streamlit.app/) [Verification evidence](documentation/deployment.md#verified-live-pilot)
+
 ## 11. Practical Example
 
 Imagine a photo of shelf **S1** with tea boxes, juice bottles, and cracker bags. A shelf divider partly covers one identifiable tea box. The shopkeeper can see five tea boxes and two juice bottles in the photo. The cracker section is empty.
