@@ -58,6 +58,6 @@ The last command expects `data/` and `training/` under the evaluation parent. It
 
 ## Cloud release checks
 
-Use Streamlit Community Cloud for the application, a dedicated PostgreSQL database on the Neon Free plan, and a public Hugging Face model repository for the verified detector. The approved checkpoint can be downloaded without a runtime access token. Pin its artifact revision and distribute the model card, license and corresponding source link with it. Use Google reviewer sign-in before opening the inventory database. [Hosting and secrets procedure](deployment.md)
+Use Streamlit Community Cloud for the application, a dedicated PostgreSQL database on the Neon Free plan, and the versioned GitHub Release for the verified detector. The approved checkpoint is a public release asset outside Git history. Its published size and SHA-256 were verified by downloading it without credentials. The release contains the model card, license, and corresponding source link. Use Google reviewer sign-in before opening the inventory database. [Published checkpoint release](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/releases/tag/day7-cloud-model-v1) [Hosting and secrets procedure](deployment.md)
 
 Record the public or invited-user URL only after the authorized live smoke test passes. Community Cloud can sleep after inactivity. An invited viewer can wake the app from another device. [App hibernation](https://docs.streamlit.io/deploy/streamlit-community-cloud/manage-your-app#app-hibernation)

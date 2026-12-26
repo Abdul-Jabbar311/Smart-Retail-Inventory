@@ -101,3 +101,29 @@ def test_artifact_redirect_does_not_forward_token():
 def test_artifact_source_requires_immutable_revision():
     with pytest.raises(HostedConfigurationError, match="pinned"):
         HostedArtifacts("owner/model", "main", "hf_fake")
+
+
+def test_approved_github_release_is_downloaded_without_credentials(tmp_path, monkeypatch):
+    _, content = _artifacts(tmp_path, monkeypatch)
+    artifact = HostedArtifacts(hosting.PROJECT_REPOSITORY, "day7-cloud-model-v1", provider="github")
+
+    def download(url, token):
+        assert url == (
+            f"https://github.com/{hosting.PROJECT_REPOSITORY}/releases/download/day7-cloud-model-v1/detector.pt"
+        )
+        assert not token
+        return BytesIO(content)
+
+    monkeypatch.setattr(hosting, "_download", download)
+    artifact.prepare()
+    assert (tmp_path / "weights/day7/detector.pt").read_bytes() == content
+
+
+@pytest.mark.parametrize("repository, revision, token", [
+    ("another/repo", "day7-cloud-model-v1", ""),
+    (hosting.PROJECT_REPOSITORY, "latest", ""),
+    (hosting.PROJECT_REPOSITORY, "day7-cloud-model-v1", "hf_fake"),
+])
+def test_github_release_requires_the_approved_repo_and_no_token(repository, revision, token):
+    with pytest.raises(HostedConfigurationError, match="approved public model release"):
+        HostedArtifacts(repository, revision, token, provider="github")
