@@ -97,7 +97,10 @@ def show_review(inventory, review, original, annotated) -> None:
     predictions = review.prediction.counts
     with st.container(key="review-panel"), st.form(f"review_{review.scan_id}", enter_to_submit=False):
         st.subheader("Verify quantities")
-        st.caption("Enter the number of visible units for every brand. The approved counts will replace this shelf's current counts.")
+        st.caption(
+            "Count each identifiable bottle or can once. Exclude outer multipacks when their contents cannot be "
+            "counted individually. The approved counts replace this shelf's current counts."
+        )
         brand, predicted, approved = st.columns([1.5, 1, 1.15], vertical_alignment="center")
         brand.markdown("**Brand**")
         predicted.markdown("**AI prediction**")

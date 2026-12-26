@@ -159,3 +159,9 @@
 - Reviewed the supplied 547 ? 365 JPEG in an isolated browser and verified both model stages. The dashboard matched 8 of 28 confirmed units and missed 20 in scored regions. Ambiguous areas stay outside the scores.
 - Verified nine new licensed photos with 36 labeled products after excluding two reused scenes. The frozen overlapping-view candidate returned identical boxes in the new tests. The production model and weights stay active.
 - Added a low-resolution review notice. Chromium verified it on the attachment and cancelled the diagnostic scan. Two separate workflow scans verified SQLite and CSV. All 67 tests and the runtime dependency check passed. [Diagnostic and before-and-after comparison](documentation/low-resolution-shelf-diagnostic.md)
+
+### Day 6 final packaging and missed-product follow-up
+
+- Reviewed the original 678 by 452 JPEG, verified 42 individual units and reproduced the dashboard counts in Chromium. The active hybrid matched 26 units, including none of the eight confirmed Pepsi bottles on row two.
+- Tested label-centered crop agreement and row-supported recovery on the development split. The frozen trial matched 70 rather than 64 units across 18 independent regression photos. It worsened one holdout and failed the development gate, so the hybrid and backups remain active.
+- Clarified the multipack counting rule in the review. The exact-photo review was cancelled, and separate test approvals proved SQLite and CSV agreement. All 67 tests and the runtime dependency check passed. Day 7 deployment remains pending approval. [Diagnostic report](documentation/packaging-follow-up.md)
