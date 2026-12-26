@@ -6,7 +6,7 @@ Smart Retail Inventory is a university prototype for counting visible products i
 
 - One store, one shelf per scan, and five target beverage brands. [Day 2 product scope](documentation/requirements.md#provisional-product-list)
 - A YOLO detector for visible items and a Streamlit interface for review and inventory history.
-- SQLite for local development, with PostgreSQL planned for durable hosted storage.
+- SQLite for local development and PostgreSQL for durable hosted storage in the supervised pilot.
 
 ## Development setup
 
@@ -39,6 +39,10 @@ The [presentation model report](documentation/presentation-model-selection.md) c
 The [low-resolution shelf diagnostic](documentation/low-resolution-shelf-diagnostic.md) records the exact-photo comparison and the limits of dense-shelf counting.
 
 The [final packaging follow-up](documentation/packaging-follow-up.md) documents the latest detector comparison and supervised deployment readiness.
+
+## Hosted pilot
+
+The deployment branch prepares the frozen hybrid for Streamlit Community Cloud with reviewer sign-in, persistent PostgreSQL, and verified artifact downloads. The live URL will be added after publication approval and hosted verification. [Day 7 deployment guide](documentation/deployment.md)
 
 ## Development progress
 

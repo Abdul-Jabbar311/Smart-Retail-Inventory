@@ -1,5 +1,6 @@
 """Validate an upload and count detections from a replaceable model."""
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from enum import StrEnum
 from io import BytesIO
@@ -116,6 +117,7 @@ class InferenceService:
     def __init__(
         self, detector: Detector | None = None, *, crowded_detector: Detector | None = None,
         enhanced_detector: Detector | None = None, automatic_detector: Detector | None = None,
+        prepare_weights: Callable[[], None] | None = None,
     ):
         from app.automatic import AutomaticDetector
         from app.presentation_detector import PresentationDetector
@@ -139,6 +141,7 @@ class InferenceService:
         self._detectors[DetectionMode.PRESENTATION] = PresentationDetector(
             self._detectors[DetectionMode.ENHANCED], ROOT / "model" / "presentation-manifest.json",
             MODE_MANIFESTS[DetectionMode.ENHANCED], ROOT / "weights",
+            prepare_weights=prepare_weights,
         )
 
     def predict(self, upload: bytes, *, mode: DetectionMode = DetectionMode.STANDARD) -> Prediction:

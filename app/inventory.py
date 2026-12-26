@@ -8,7 +8,7 @@ from uuid import uuid4
 from app.inference import DetectionMode, InferenceService, Prediction
 from app.storage import InventoryStore, ShelfProduct, Snapshot
 
-MAX_COUNT = 2**63 - 1  # Largest SQLite INTEGER.
+MAX_COUNT = 2**63 - 1  # Shared limit for SQLite INTEGER and PostgreSQL BIGINT.
 
 
 class ReviewRequired(ValueError):

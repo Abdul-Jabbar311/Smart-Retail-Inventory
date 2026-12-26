@@ -6,9 +6,9 @@
 | 2 | Data and splits | Complete | The five-class dataset passed validation. The reviewed pull request merged to `main`. [Dataset evidence](documentation/data-card.md#verified-online-only-split) [PR #2](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/pull/2) | Continue with the approved Day 3 scope. |
 | 3 | Trained detector | Complete | Compared two improvement runs and reloaded the selected v2 checkpoint on CPU. [Follow-up results](documentation/training.md#follow-up-measurements) [Issue #3](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/issues/3) | Approved and merged. [PR #4](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/pull/4) |
 | 4 | Inventory service | Complete | 53 local tests, a CPU model swap, and a SQLite restart smoke test passed. [Backend evidence](documentation/backend.md#verified-results) [Issue #5](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/issues/5) | Approved and merged. [PR #6](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/pull/6) |
-| 5 | Dashboard | Complete, awaiting PR review | 56 local tests and the five-page desktop and phone Chrome checks passed. [Dashboard results](documentation/dashboard.md#verified-results) [Issue #7](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/issues/7) | Review the Day 5 branch before Day 6. |
-| 6 | Evaluation and CI | Complete, awaiting PR review | Two selectable scan modes, frozen independent comparison, and browser verification. [Day 6 results](documentation/scan-modes.md) [Draft PR #10](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/pull/10) | Review the Day 6 draft PR. |
-| 7 | Online deployment | Paused | The presentation detector review is still open. | Wait for deployment approval. |
+| 5 | Dashboard | Complete | Five-page dashboard verified on desktop and phone. [Dashboard results](documentation/dashboard.md#verified-results) [Merged PR #8](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/pull/8) | Maintain the verified design. |
+| 6 | Evaluation and CI | Complete | The frozen hybrid and one automatic mode were approved for supervised use. [Final Day 6 results](documentation/packaging-follow-up.md) [Merged PR #10](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/pull/10) | Keep the selected model frozen for Day 7. |
+| 7 | Online deployment | In Progress | Hosted configuration, restricted PostgreSQL support, and the local CPU and browser rehearsal are prepared. [Day 7 deployment guide](documentation/deployment.md) [Issue #11](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/issues/11) | Resolve publication rights, review the Day 7 PR, and configure authorized hosting accounts. |
 | 8 | Release and viva | Pending | — | Rehearse submission. |
 
 ## Day 1 workspace evidence
@@ -165,3 +165,11 @@
 - Reviewed the original 678 by 452 JPEG, verified 42 individual units and reproduced the dashboard counts in Chromium. The active hybrid matched 26 units, including none of the eight confirmed Pepsi bottles on row two.
 - Tested label-centered crop agreement and row-supported recovery on the development split. The frozen trial matched 70 rather than 64 units across 18 independent regression photos. It worsened one holdout and failed the development gate, so the hybrid and backups remain active.
 - Clarified the multipack counting rule in the review. The exact-photo review was cancelled, and separate test approvals proved SQLite and CSV agreement. All 67 tests and the runtime dependency check passed. Day 7 deployment remains pending approval. [Diagnostic report](documentation/packaging-follow-up.md)
+
+## Day 7 reproducible deployment preparation
+
+- The project owner approved merging Day 5 and Day 6. GitHub main and local main were synchronized at `bd0cb9f877d098a384d5cf71bacfe57009531f65` after successful checks. The Day 7 implementation has a separate branch.
+- Prepared TLS-enforced PostgreSQL support, separate schema initialization and a restricted runtime role. Hosted reviewer access requires a verified, allowlisted Google identity. Local SQLite and the approved single-scan workflow are preserved.
+- Verified the unchanged YOLO11s and DINOv2 checkpoint files by size and SHA-256. Added authenticated download and verification from a pinned artifact revision. No model checkpoints or datasets were committed.
+- Rehearsed real-image inference, human corrections, history, cancellation, a phone viewport, and reports in Chromium. Two approved scans persisted across a local app restart. Ten CSV rows matched SQLite. The single-photo local cold run took 9.23 seconds. The median of three warm runs was 1.29 seconds, with about 619 MiB peak sampled process memory.
+- The public URL, real provider credentials, live model download, hosted sign-in and hosted restart checks await approval and account access. [Hosting assessment and release requirements](documentation/deployment.md)
