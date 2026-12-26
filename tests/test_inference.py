@@ -54,13 +54,27 @@ def test_unavailable_crowded_mode_never_falls_back_to_standard():
     assert service.predict(upload()).mode == inference.DetectionMode.STANDARD
 
 
-def test_unknown_mode_never_runs_either_detector():
+def test_unavailable_enhanced_mode_never_falls_back_to_other_detectors():
+    class MissingEnhancedDetector:
+        def detect(self, _image):
+            raise ModelUnavailable("Missing enhanced checkpoint.")
+
     standard, crowded = FakeDetector(), FakeDetector()
-    service = inference.InferenceService(standard, crowded_detector=crowded)
+    service = inference.InferenceService(standard, crowded_detector=crowded,
+                                         enhanced_detector=MissingEnhancedDetector())
+    with pytest.raises(ModelUnavailable, match="Missing enhanced checkpoint"):
+        service.predict(upload(), mode=inference.DetectionMode.ENHANCED)
+    assert not standard.calls and not crowded.calls
+
+
+def test_unknown_mode_never_runs_any_detector():
+    standard, crowded, enhanced = FakeDetector(), FakeDetector(), FakeDetector()
+    service = inference.InferenceService(standard, crowded_detector=crowded, enhanced_detector=enhanced)
     with pytest.raises(InferenceError):
         service.predict(upload(), mode="unknown")
     assert not standard.calls
     assert not crowded.calls
+    assert not enhanced.calls
 
 
 def test_jpeg_orientation_is_corrected_before_inference():

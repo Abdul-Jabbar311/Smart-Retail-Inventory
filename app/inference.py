@@ -22,11 +22,14 @@ MAX_IMAGE_PIXELS = 16_000_000
 class DetectionMode(StrEnum):
     STANDARD = "standard"
     CROWDED = "crowded"
+    ENHANCED = "enhanced"
+    AUTOMATIC = "automatic"
 
 
 MODE_MANIFESTS = {
     DetectionMode.STANDARD: ROOT / "model" / "manifest.json",
     DetectionMode.CROWDED: ROOT / "model" / "crowded-manifest.json",
+    DetectionMode.ENHANCED: ROOT / "model" / "enhanced-manifest.json",
 }
 
 
@@ -109,11 +112,28 @@ def decode_image(upload: bytes) -> Image.Image:
 
 
 class InferenceService:
-    def __init__(self, detector: Detector | None = None, *, crowded_detector: Detector | None = None):
-        self._detectors = {
-            DetectionMode.STANDARD: detector if detector is not None else YoloDetector(MODE_MANIFESTS[DetectionMode.STANDARD]),
-            DetectionMode.CROWDED: crowded_detector if crowded_detector is not None else YoloDetector(MODE_MANIFESTS[DetectionMode.CROWDED]),
+    def __init__(
+        self, detector: Detector | None = None, *, crowded_detector: Detector | None = None,
+        enhanced_detector: Detector | None = None, automatic_detector: Detector | None = None,
+    ):
+        from app.automatic import AutomaticDetector
+
+        overrides = {
+            DetectionMode.STANDARD: detector,
+            DetectionMode.CROWDED: crowded_detector,
+            DetectionMode.ENHANCED: enhanced_detector,
         }
+        self._detectors = {
+            mode: override if override is not None else YoloDetector(MODE_MANIFESTS[mode])
+            for mode, override in overrides.items()
+        }
+        self._detectors[DetectionMode.AUTOMATIC] = automatic_detector if automatic_detector is not None else (
+            AutomaticDetector(
+                self._detectors[DetectionMode.STANDARD],
+                self._detectors[DetectionMode.CROWDED],
+                self._detectors[DetectionMode.ENHANCED],
+            )
+        )
 
     def predict(self, upload: bytes, *, mode: DetectionMode = DetectionMode.STANDARD) -> Prediction:
         with decode_image(upload) as image:
@@ -211,12 +231,19 @@ class YoloDetector:
         except Exception as error:
             raise ModelUnavailable("The verified checkpoint could not load on the CPU.") from error
 
-    def detect(self, image: Image.Image) -> tuple[str, tuple[Detection, ...]]:
+    def detect(
+        self, image: Image.Image, *, imgsz: int | None = None, confidence: float | None = None,
+    ) -> tuple[str, tuple[Detection, ...]]:
         with self._lock:
             if self._loaded is None:
                 self._loaded = self._load()
             spec, model = self._loaded
-            result, = model.predict(source=image, **spec.options)
+            options = spec.options.copy()
+            if imgsz is not None:
+                options["imgsz"] = imgsz
+            if confidence is not None:
+                options["conf"] = confidence
+            result, = model.predict(source=image, **options)
             detections = []
             for row, class_index, confidence in zip(
                 result.boxes.xyxy.tolist(), result.boxes.cls.tolist(),

@@ -3,6 +3,7 @@
 from html import escape
 
 import altair as alt
+import pandas as pd
 import streamlit as st
 
 from app.inventory import StockStatus, stock_status
@@ -16,7 +17,7 @@ def stock_chart(levels) -> None:
         for level in levels if level.approved_count is not None
     ]
     domain = max(1, max(row["units"] for row in data))
-    chart = alt.Chart(alt.Data(values=data)).encode(
+    chart = alt.Chart(pd.DataFrame(data)).encode(
         y=alt.Y("brand:N", sort=[row["brand"] for row in data], title=None),
         x=alt.X("units:Q", title="Approved visible units",
                 scale=alt.Scale(domain=[0, domain * 1.15]), axis=alt.Axis(tickMinStep=1, format="d")),

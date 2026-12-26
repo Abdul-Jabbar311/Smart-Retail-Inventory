@@ -8,7 +8,7 @@
 | 4 | Inventory service | Complete | 53 local tests, a CPU model swap, and a SQLite restart smoke test passed. [Backend evidence](documentation/backend.md#verified-results) [Issue #5](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/issues/5) | Approved and merged. [PR #6](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/pull/6) |
 | 5 | Dashboard | Complete, awaiting PR review | 56 local tests and the five-page desktop and phone Chrome checks passed. [Dashboard results](documentation/dashboard.md#verified-results) [Issue #7](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/issues/7) | Review the Day 5 branch before Day 6. |
 | 6 | Evaluation and CI | Complete, awaiting PR review | Two selectable scan modes, frozen independent comparison, and browser verification. [Day 6 results](documentation/scan-modes.md) [Draft PR #10](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/pull/10) | Review the Day 6 draft PR. |
-| 7 | Online deployment | Pending | — | Verify hosting. |
+| 7 | Online deployment | Paused | The presentation detector review is still open. | Wait for deployment approval. |
 | 8 | Release and viva | Pending | — | Rehearse submission. |
 
 ## Day 1 workspace evidence
@@ -115,4 +115,34 @@
 - Added Standard Mode at 416 pixels and Crowded Shelf Mode at 640 pixels. Crowded Shelf Mode uses Roboflow YOLO11s because it delivered lower crowded-development counting error than YOLO11n at the same setting.
 - Froze both manifests and verified both on the original eight held-out photos. The verified replay matched all eight recorded crop hashes. The held-out set has 25 labeled units and no photo with 15 or more. [Final metrics and limitations](documentation/scan-modes.md#frozen-configuration-and-independent-test)
 - Chromium verified two real scans, approved corrections, two model versions in SQLite, ten matching CSV rows, refresh, cancellation, and the phone layout. All 60 automated tests and the runtime dependency check passed locally. The Linux CI job checks CPU dependencies and performs a local dashboard startup and restart with no deployment.
+
+### Day 6 shelf-row follow-up
+
+- Ran fixed crops, automatic shelf-row crops, full-width bands, and 960-pixel inference with the current Crowded checkpoint on existing development photos. Automatic sections plus the full frame matched 72 of 125, up from 60, with 39 extra boxes, up from 22. All 12 additional matches came from one photo.
+- Verified both dashboard profiles and checkpoint hashes. The development results did not justify a runtime change. The previously evaluated independent test set was excluded. [Measurements and failure examples](documentation/shelf-row-follow-up.md)
+
+### Day 6 presentation detector review
+
+- Revalidated 196 training images and 14 development images. The 20% Crowded trial matched 73 of 125 crowded labels compared with 60 at the active cutoff, with 34 extra boxes compared with 22. Saved all 14 annotated comparisons and all 70 count rows.
+- Screened 41 licensed candidate images and shortlisted 11 for fresh evaluation. The shortlist still needs complete annotations and real retail 7UP coverage. The training expansion needs a signed-in archive export. Active models were preserved and Day 7 is paused. [Presentation evidence and handoff](documentation/presentation-detector-review.md)
+- Rehearsed both real-image scan workflows in Chromium. Verified manual corrections, two saved scans, ten matching CSV rows, refresh, cancellation and the phone mode selector in an isolated database. All 60 Day 6 worktree tests passed. [Dashboard rehearsal](documentation/presentation-detector-review.md#dashboard-rehearsal)
+
+### Day 6 IIMA retail shelf expansion
+
+- Verified and extracted 281 IIMA v2 image-label pairs. The merged training split passed validation with 216 images and 1,908 boxes. Kept the 14 development photos byte-identical and reviewed 12 independent test photos with 118 labeled units.
+- Trained YOLO11n and YOLO11s. The frozen YOLO11s candidate matched 57 of 118 independent labels compared with 50 for current Crowded. Precision was 79.2% and recall 48.3%. The regression from 12 to 10 Pepsi matches blocked activation.
+- Verified the two active modes and the isolated candidate in Chromium. Both browser runs agreed with the offline predictions and each verified two approved scans and ten CSV rows. Day 7 remains paused. [Full IIMA evidence](documentation/iima-retail-follow-up.md)
+
+### Day 6 Enhanced Mode comparison
+
+- Added Enhanced Mode as an experimental 800-pixel option alongside Standard and Crowded Shelf. Verified the checkpoint and backup. The original two-mode evaluation uses its original profiles and freeze record.
+- Verified all three modes on the same photo in Chromium. All predictions matched the expected counts, and three confirmed scans stored three model versions with 15 matching CSV rows. Refresh, chart rendering, cancellation, and the phone selector worked. All 61 Day 6 worktree tests passed.
+- Launched the local dashboard with a separate demo database and prepared the complete set of 12 credited evaluation photos for manual comparison. Deployment stays paused. [Comparison evidence](documentation/iima-retail-follow-up.md#experimental-local-comparison)
 - [Data-focused evaluation](documentation/data-focused-evaluation.md#results-on-the-unchanged-development-photos)
+
+### Day 6 single scan workflow and independent evaluation
+
+- Verified 216 training images, 14 development images, and ten newly reviewed reference images with 42 visible units. Checked two additional candidate training files. Both remain outside the trained snapshot. Ran no new training.
+- Evaluated increased resolution, automatic shelf sections, grid crops, and overlap-aware routing. The frozen automatic experiment matched 86 of 125 crowded development targets and five of 42 fresh test targets. Fresh count MAE was 1.06 versus 0.92 with Enhanced, so the dashboard uses the existing 800-pixel IIMA checkpoint for its one scan workflow.
+- Chromium verified two real scans, corrections, two approved SQLite records, ten matching CSV rows, refresh, cancellation and the 390-pixel upload layout. All 64 local tests passed. The runtime dependency check passed.
+- All ten comparison images and the CSV stay local in `outputs/day6/unified-study/fresh-results/`. Five-brand reliability on unseen shelves remains below the target. Day 7 deployment stays paused. [Day 6 evidence](documentation/automatic-shelf-evaluation.md)

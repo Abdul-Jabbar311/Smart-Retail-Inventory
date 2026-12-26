@@ -22,6 +22,7 @@ CLASSES = tuple(product.name for product in PRODUCTS)
 CLASS_IDS = {product.id: i for i, product in enumerate(PRODUCTS)}
 PACKED_REFERENCE_MINIMUM = 15
 AP_SCORE_FLOOR = 0.01
+ORIGINAL_MODES = (DetectionMode.STANDARD, DetectionMode.CROWDED)
 
 
 def write_once(path, report):
@@ -32,7 +33,8 @@ def write_once(path, report):
 
 def profiles():
     configs = {}
-    for mode, manifest in MODE_MANIFESTS.items():
+    for mode in ORIGINAL_MODES:
+        manifest = MODE_MANIFESTS[mode]
         spec = _read_spec(manifest)
         data = json.loads(manifest.read_bytes())
         if spec.classes != CLASSES:
@@ -128,7 +130,7 @@ def main():
     run = tasks.add_parser("run")
     run.add_argument("--output", type=Path, required=True)
     run.add_argument("--dataset", type=Path, required=True)
-    run.add_argument("--mode", type=DetectionMode, choices=tuple(DetectionMode), required=True)
+    run.add_argument("--mode", type=DetectionMode, choices=ORIGINAL_MODES, required=True)
     args = parser.parse_args()
     result = freeze(args.output) if args.task == "freeze" else benchmark(args.mode, args.dataset, args.output)
     print(json.dumps(result, indent=2))

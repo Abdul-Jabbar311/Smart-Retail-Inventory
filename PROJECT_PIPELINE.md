@@ -157,6 +157,26 @@ The Roboflow v12 polygon labels were converted to five-brand detection boxes. Sc
 
 Scan Shelf offers the existing YOLO11n at 416 pixels in Standard Mode and the Roboflow YOLO11s at 640 pixels in Crowded Shelf Mode. The preview identifies the mode and model used. Human confirmation writes the approved quantities and the exact model version to the existing SQLite scan record. The locked profiles were evaluated on the same eight independent photos. The test set covers smaller scenes, so the crowded shelf comparison comes from development photos. [Modes and final evaluation](documentation/scan-modes.md)
 
+#### Shelf-row follow-up
+
+Compared 640 and 960 full-frame inputs, overlapping fixed sections, and automatic shelf-row crops on the same labeled development photos. Combining automatic crops with the full frame matched 72 of 125 crowded products compared with 60 for the current mode. The gain came from one photo, added false boxes, and cost about nine times as much CPU time. Full-width bands and manually marked rows also added false boxes. The dashboard keeps its two verified profiles and human review. [Results and examples](documentation/shelf-row-follow-up.md)
+
+#### Presentation detector review
+
+Revalidated the 196 training images, isolated localization and brand errors, and compared new confidence cutoffs with the same checkpoint on all 14 development photos. The 20% trial recovered 13 extra correct crowded detections and also added 12 false detections. Screened 41 licensed candidate files and reserved an 11-image shortlist pending complete labels and retail 7UP coverage. Model selection and the independent comparison are pending. [Presentation evidence and handoff](documentation/presentation-detector-review.md)
+
+#### IIMA retail shelf expansion
+
+Validated all 281 IIMA image-label pairs and added 20 reviewed views to training. Compared fine-tuned YOLO11n and YOLO11s, then froze the 800-pixel YOLO11s candidate for an independent 12-photo benchmark. It improved crowded counting overall, but Pepsi recall fell on the independent comparison. Both active modes stay in service. The IIMA candidate was also verified in an isolated dashboard. [Method and results](documentation/iima-retail-follow-up.md)
+
+#### Enhanced Mode comparison
+
+Added the frozen 800-pixel IIMA YOLO11s as a third selectable mode for local comparison. Its manifest uses the existing model loader, and all three modes require human review. The local demo includes the complete 12-photo evaluation set. [Browser verification and comparison](documentation/iima-retail-follow-up.md#experimental-local-comparison)
+
+#### Unified shelf detection
+
+Scan Shelf presents one upload workflow with the verified 800-pixel IIMA YOLO11s manifest. The 800/960-pixel routing and overlap experiment improved crowded development counts but raised independent count error from 0.92 to 1.06. The experiment remains available for offline evaluation. Box labels avoid overlapping, and dense previews link numbers to the detection table. A reviewer confirms the five counts before the existing service stores the scan and model version. [Comparison and data audit](documentation/automatic-shelf-evaluation.md)
+
 ## 6. System Architecture
 
 Model development happens before the application uses the detector. The approved model and its manifest connect the two parts. Inside the running app, Streamlit calls Python services for predictions, stock rules, and storage. The storage service uses SQLite locally and PostgreSQL in the hosted environment.

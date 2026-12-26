@@ -94,22 +94,28 @@ def test_selectable_modes_preserve_model_version_per_approved_scan(database, pho
     path, store = database
     service = InventoryService(store, InferenceService(
         Detector(2, "standard-v1"), crowded_detector=Detector(1, "crowded-v1"),
+        enhanced_detector=Detector(4, "enhanced-v1"),
     ))
     standard = service.prepare_review(SHELF, photo)
     crowded = service.prepare_review(SHELF, photo, mode=DetectionMode.CROWDED)
+    enhanced = service.prepare_review(SHELF, photo, mode=DetectionMode.ENHANCED)
     assert standard.prediction.mode == DetectionMode.STANDARD
     assert crowded.prediction.mode == DetectionMode.CROWDED
-    assert (standard.prediction.counts["coca_cola"], crowded.prediction.counts["coca_cola"]) == (2, 1)
+    assert enhanced.prediction.mode == DetectionMode.ENHANCED
+    assert [review.prediction.counts["coca_cola"] for review in (standard, crowded, enhanced)] == [2, 1, 4]
+    with pytest.raises(ReviewRequired, match="Review and confirm"):
+        service.approve(enhanced, counts(coca_cola=4), confirmed=False)
     assert not store.history(SHELF)
 
     first = service.approve(standard, counts(coca_cola=3), confirmed=True)
     second = service.approve(crowded, counts(coca_cola=5), confirmed=True)
+    third = service.approve(enhanced, counts(coca_cola=6), confirmed=True)
     assert service.approve(standard, counts(coca_cola=3), confirmed=True) == first
     with connect(path) as connection:
         model_versions = connection.execute("SELECT model_version FROM scans ORDER BY sequence").fetchall()
-    assert model_versions == [("standard-v1",), ("crowded-v1",)]
-    assert store.history(SHELF) == (second, first)
-    assert levels(service)["coca_cola"] == (5, StockStatus.IN_STOCK)
+    assert model_versions == [("standard-v1",), ("crowded-v1",), ("enhanced-v1",)]
+    assert store.history(SHELF) == (third, second, first)
+    assert levels(service)["coca_cola"] == (6, StockStatus.IN_STOCK)
 
 
 def test_explicit_confirmation_is_needed_for_any_scan_and_for_empty_shelves(database, photo):
