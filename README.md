@@ -42,7 +42,9 @@ The [final packaging follow-up](documentation/packaging-follow-up.md) documents 
 
 ## Hosted pilot
 
-The local pilot uses the original YOLO11s and DINOv2 hybrid. The supervised cloud profile uses the separate release-cleared YOLO11n checkpoint, which runs faster and has lower counting accuracy. Human review is required. The Streamlit deployment was submitted with Google reviewer access and Neon PostgreSQL configured. The live URL will be added after the startup fix and hosted workflow pass verification. [Cloud model comparison](documentation/cloud-pilot.md#measured-comparison) [Original model licensing review](documentation/model-licensing.md) [Day 7 deployment guide](documentation/deployment.md)
+The supervised pilot runs on Streamlit Community Cloud with Neon Free PostgreSQL. Open the app and sign in with an approved Google reviewer account. Human review is required before saving counts. [Open the live pilot](https://smart-retail-inventory-pilot.streamlit.app/) [Deployment and verification](documentation/deployment.md#verified-live-pilot)
+
+The cloud pilot uses a release-cleared YOLO11n checkpoint. The original YOLO11s and DINOv2 hybrid remains the local model. YOLO11n runs faster and had lower counting accuracy in our comparison. [Measured comparison](documentation/cloud-pilot.md#measured-comparison) [Original model licensing review](documentation/model-licensing.md)
 
 The approved cloud checkpoint is available as a [versioned release asset](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/releases/tag/day7-cloud-model-v1).
 

@@ -1,15 +1,15 @@
 # Day 7 deployment guide
 
-The pilot uses one automatic mode and asks a reviewer to approve all reported counts. Local development runs the frozen `retail-yolo11s-iima-dinov2-v1` hybrid. The online profile uses a separately evaluated release-cleared detector. The live URL and hosted test results are pending. [Cloud candidate](cloud-pilot.md)
+The live pilot uses one automatic mode and asks a reviewer to approve all reported counts. Local development runs the frozen `retail-yolo11s-iima-dinov2-v1` hybrid. Streamlit uses the separately evaluated `retail-yolo11n-release-v1` detector. [Open the live pilot](https://smart-retail-inventory-pilot.streamlit.app/) [Cloud model comparison](cloud-pilot.md)
 
 ## Hosting decision
 
 | Service | Decision | Reason |
 | --- | --- | --- |
-| Streamlit Community Cloud | First choice for the hosted rehearsal | Runs the existing Streamlit entry point directly from GitHub. Its published limits range up to roughly 2.7 GB RAM and two CPU cores. The actual allocation varies, so an authenticated cold start and dense shelf scan must pass on the host. [Streamlit limits](https://docs.streamlit.io/deploy/streamlit-community-cloud/manage-your-app#app-resources-and-limits) |
+| Streamlit Community Cloud | Active for the supervised pilot | Runs the existing Streamlit entry point directly from GitHub. Its published limits range up to roughly 2.7 GB RAM and two CPU cores. The actual allocation varies. [Streamlit limits](https://docs.streamlit.io/deploy/streamlit-community-cloud/manage-your-app#app-resources-and-limits) |
 | Render Free | Unsuitable for the frozen runtime | The free web service has 512 MB RAM. [Render plans](https://render.com/pricing) |
 | Hugging Face Docker Spaces | Conditional fallback | CPU Basic lists 16 GB RAM. Current documentation requires a paid plan to create a compute Space. Use it only if an eligible no-cost arrangement is confirmed. [Spaces limits](https://huggingface.co/docs/hub/spaces-overview) |
-| Neon Free | Proposed persistent demo database | PostgreSQL keeps approved counts when the app restarts. The Free plan has monthly and storage quotas. [Neon plans](https://neon.com/docs/introduction/plans) |
+| Neon Free | Active persistent demo database | PostgreSQL stores approved counts independently of the app process. The Free plan has monthly and storage quotas. [Neon plans](https://neon.com/docs/introduction/plans) |
 | Public GitHub Release asset | Verified runtime artifact store | Serves the release-cleared checkpoint and license outside Git history. The app uses the approved release tag and verifies the exact size and hash. [Day 7 cloud model v1](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/releases/tag/day7-cloud-model-v1) |
 
 The Windows CPU rehearsal used one 640 × 350 real shelf photo. Loading the model and running the first prediction took 9.23 seconds. Three warm runs had a median of 1.29 seconds. The sampled process memory peaked at 618.8 MiB. This measures the inference process on the local computer. Hosted startup, resource use and responsiveness still need a live check.
@@ -55,6 +55,7 @@ SMART_RETAIL_REVIEWERS = "<comma-separated authorized Google emails>"
 SMART_RETAIL_ARTIFACT_PROVIDER = "github"
 SMART_RETAIL_ARTIFACT_REPOSITORY = "Abdul-Jabbar311/Smart-Retail-Inventory"
 SMART_RETAIL_ARTIFACT_REVISION = "day7-cloud-model-v1"
+SSL_CERT_FILE = "/etc/ssl/certs/ca-certificates.crt"
 
 [auth]
 redirect_uri = "https://<app-subdomain>.streamlit.app/oauth2callback"
@@ -65,6 +66,22 @@ server_metadata_url = "https://accounts.google.com/.well-known/openid-configurat
 ```
 
 The hosted app checks the verified Google identity, expiry and allowlist before it opens inventory or accepts uploads. All approved reviewers share the dedicated demo shelf. Local development uses the existing SQLite path or `SMART_RETAIL_DB`.
+
+`SSL_CERT_FILE` points OpenSSL to the CA bundle on Streamlit's Linux host. PostgreSQL keeps `sslmode=verify-full` and uses that bundle to validate the server certificate and hostname. The default certificate lookup failed before the bundle was set. [PostgreSQL TLS options](https://www.postgresql.org/docs/current/libpq-connect.html)
+
+## Verified live pilot
+
+The live Streamlit app uses `main`, Python 3.11, a checksum-verified model from `day7-cloud-model-v1`, and Neon schema v1. The first working application commit was `a12d1bb61cedab27515ef7a196044600947518fa`. Streamlit serves the sign-in page publicly. The inventory pages require an approved Google reviewer. [Live app](https://smart-retail-inventory-pilot.streamlit.app/) [Startup fix](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/pull/15)
+
+| Check | Observed result |
+| --- | --- |
+| Hosted browser | The signed-out page required Google sign-in. The approved reviewer opened the live dashboard, uploaded a real image, and received an annotated preview showing `retail-yolo11n-release-v1`. |
+| Real PostgreSQL workflow | A controlled backend test rejected an invalid image and unconfirmed counts. Its licensed refrigerator-shelf photo had three Sprite and two Fanta units. Those approved counts saved to Neon. Repeating approval kept one scan. |
+| Stock and report | Fanta was low stock and the absent brands were out of stock. The CSV serializer returned five rows matching the approved Neon snapshot. An independent database connection read the same scan. |
+| Reconnection | After the owner-approved reboot request, the hosted browser reconnected. Scan History showed the same five-unit scan and the report showed the matching corrected counts and alerts. |
+| Narrow browser | The reports controls were available in a 516-pixel browser window. A full hosted phone-width scan and the browser CSV download remain acceptance checks. |
+
+The smoke test verified the deployment and the review workflow. This is a supervised university pilot with a small detector. The model's counts on the test shelf needed correction. [Model limitations](cloud-pilot.md#measured-comparison)
 
 ## Hosted acceptance and recovery
 
