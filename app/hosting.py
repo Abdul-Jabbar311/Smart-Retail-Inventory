@@ -17,6 +17,8 @@ from sqlalchemy.exc import ArgumentError
 from app.inference import ModelUnavailable
 from model.detector_config import ROOT, digest
 
+CLOUD_MANIFEST = ROOT / "model" / "cloud-manifest.json"
+
 
 class HostedConfigurationError(ValueError):
     """The hosted pilot is missing a valid configuration."""
@@ -62,7 +64,8 @@ class _HTTPSRedirect(HTTPRedirectHandler):
 def _download(url: str, token: str):
     request = Request(url)
     # A CDN can receive a signed redirect. Only Hugging Face receives the bearer token.
-    request.add_unredirected_header("Authorization", f"Bearer {token}")
+    if token:
+        request.add_unredirected_header("Authorization", f"Bearer {token}")
     return build_opener(_HTTPSRedirect()).open(request, timeout=20)
 
 
@@ -70,26 +73,29 @@ def _download(url: str, token: str):
 class HostedArtifacts:
     repository: str
     revision: str
-    token: str = field(repr=False)
+    token: str = field(default="", repr=False)
 
     def __post_init__(self) -> None:
         repo = r"[a-zA-Z0-9][a-zA-Z0-9._-]*/[a-zA-Z0-9][a-zA-Z0-9._-]*"
         if (
             not re.fullmatch(repo, self.repository) or not re.fullmatch(r"[0-9a-f]{40}", self.revision)
-            or not re.fullmatch(r"hf_[a-zA-Z0-9]+", self.token)
+            or (self.token and not re.fullmatch(r"hf_[a-zA-Z0-9]+", self.token))
         ):
-            raise HostedConfigurationError("Configure the private, pinned model artifact source.")
+            raise HostedConfigurationError("Configure the pinned model artifact source.")
 
     def prepare(self) -> None:
-        """Fetch only the two frozen files from the checked-in hybrid manifests."""
+        """Fetch only the release-cleared cloud checkpoint."""
         try:
-            localizer = json.loads((ROOT / "model" / "enhanced-manifest.json").read_text(encoding="utf-8"))
-            hybrid = json.loads((ROOT / "model" / "presentation-manifest.json").read_text(encoding="utf-8"))
-            detector = localizer["checkpoint"]
-            classifier = hybrid["brand_classifier"]
-            for file, metadata in ((ROOT / detector["path"], detector),
-                                   (ROOT / "weights" / classifier["file"], classifier)):
-                self._prepare_file(file, metadata["bytes"], metadata["sha256"])
+            checkpoint = json.loads(CLOUD_MANIFEST.read_text(encoding="utf-8"))["checkpoint"]
+            target = (ROOT / checkpoint["path"]).resolve()
+            size, checksum = checkpoint["bytes"], checkpoint["sha256"]
+            if (
+                not target.is_relative_to((ROOT / "weights/day7").resolve()) or target.suffix != ".pt"
+                or checkpoint["license"] != "AGPL-3.0" or type(size) is not int or size <= 0
+                or not re.fullmatch(r"[0-9a-f]{64}", checksum)
+            ):
+                raise ValueError("The cloud checkpoint manifest is invalid.")
+            self._prepare_file(target, size, checksum)
         except (OSError, ValueError, TypeError, KeyError, HTTPException):
             # HTTP failures can include a signed URL. Report a fixed message.
             raise ModelUnavailable("The hosted model files could not be retrieved and verified.") from None

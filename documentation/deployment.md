@@ -1,6 +1,6 @@
 # Day 7 deployment guide
 
-The approved university pilot uses one automatic mode. It runs the frozen `retail-yolo11s-iima-dinov2-v1` hybrid on CPU and asks a reviewer to approve all reported counts. The owner chose a local-only pilot while the exact trained checkpoints lack verified release clearance. This guide records the future hosting procedure. The live URL and hosted test results are pending.
+The pilot uses one automatic mode and asks a reviewer to approve all reported counts. Local development runs the frozen `retail-yolo11s-iima-dinov2-v1` hybrid. The online profile uses a separately evaluated release-cleared detector. The live URL and hosted test results are pending. [Cloud candidate](cloud-pilot.md)
 
 ## Hosting decision
 
@@ -10,7 +10,7 @@ The approved university pilot uses one automatic mode. It runs the frozen `retai
 | Render Free | Unsuitable for the frozen runtime | The free web service has 512 MB RAM. [Render plans](https://render.com/pricing) |
 | Hugging Face Docker Spaces | Conditional fallback | CPU Basic lists 16 GB RAM. Current documentation requires a paid plan to create a compute Space. Use it only if an eligible no-cost arrangement is confirmed. [Spaces limits](https://huggingface.co/docs/hub/spaces-overview) |
 | Neon Free | Proposed persistent demo database | PostgreSQL keeps approved counts when the app restarts. The Free plan has monthly and storage quotas. [Neon plans](https://neon.com/docs/introduction/plans) |
-| Private Hugging Face model repository | Proposed runtime artifact store | A read-only credential retrieves the exact files from an immutable revision. Access to corresponding source material is a separate licensing decision. [Storage limits](https://huggingface.co/docs/hub/storage-limits) [Scoped tokens](https://huggingface.co/docs/hub/security-tokens) |
+| Public Hugging Face model repository | Runtime artifact store after candidate verification | Serves the release-cleared checkpoint and license from an immutable revision. The app verifies its exact size and hash. [Storage limits](https://huggingface.co/docs/hub/storage-limits) [Model upload](https://huggingface.co/docs/hub/models-uploading) |
 
 The Windows CPU rehearsal used one 640 × 350 real shelf photo. Loading the model and running the first prediction took 9.23 seconds. Three warm runs had a median of 1.29 seconds. The sampled process memory peaked at 618.8 MiB. This measures the inference process on the local computer. Hosted startup, resource use and responsiveness still need a live check.
 
@@ -22,14 +22,9 @@ Before resuming hosting, confirm the permitted corresponding-source and artifact
 
 ## Prepare the artifact store
 
-Once publication rights are confirmed, create a private model repository with an approved distribution or corresponding-source arrangement. Upload these two files at the repository root with the same names. Keep local backups. Record the exact 40-character artifact revision for the host.
+After verification, upload the release-cleared detector, model card and license to a public model repository. Use the artifact provider's browser sign-in or official CLI, and record the exact 40-character artifact revision for the host. The old hybrid and its backups are local.
 
-| File under the local weights directory | Size in bytes | Checksum source |
-| --- | ---: | --- |
-| `day6/retail-yolo11s-iima-v2.pt` | 19,161,818 | [Localizer manifest](../model/enhanced-manifest.json) |
-| `day6/retail-dinov2-brand-v1.pt` | 88,317,494 | [Hybrid manifest](../model/presentation-manifest.json) |
-
-Use the artifact provider's browser sign-in or official CLI to upload. Create a fine-grained read token scoped to the runtime repository. The app streams each file into a temporary file, enforces its recorded size and SHA-256, then installs the verified copy. Both existing loaders check the files again before loading. A wrong digest or a missing download keeps the scan unavailable. A correctly cached file is reused on restart if the host kept it. [Hugging Face repository guide](https://huggingface.co/docs/huggingface_hub/main/guides/repository)
+The app streams the approved file into a temporary file and enforces its size and SHA-256 before installing the verified copy. The detector checks the file again before loading. A missing download or wrong digest keeps scans unavailable. A verified cached file can be reused across restarts. [Hugging Face repository guide](https://huggingface.co/docs/huggingface_hub/main/guides/repository)
 
 ## Prepare PostgreSQL
 
@@ -59,7 +54,6 @@ SMART_RETAIL_DATABASE_URL = "<restricted PostgreSQL connection URL>"
 SMART_RETAIL_REVIEWERS = "<comma-separated authorized Google emails>"
 SMART_RETAIL_ARTIFACT_REPOSITORY = "<owner>/<model-repository>"
 SMART_RETAIL_ARTIFACT_REVISION = "<40-character Hub commit SHA>"
-SMART_RETAIL_ARTIFACT_TOKEN = "<scoped read-only token>"
 
 [auth]
 redirect_uri = "https://<app-subdomain>.streamlit.app/oauth2callback"

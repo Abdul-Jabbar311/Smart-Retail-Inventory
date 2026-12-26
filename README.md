@@ -42,7 +42,7 @@ The [final packaging follow-up](documentation/packaging-follow-up.md) documents 
 
 ## Hosted pilot
 
-The project has a local pilot. The Streamlit Community Cloud configuration, reviewer sign-in, PostgreSQL support, and verified artifact downloads are prepared for a future hosted pilot. Checkpoint distribution rights must be resolved before publishing a live app. [Model licensing review](documentation/model-licensing.md) [Day 7 deployment guide](documentation/deployment.md)
+The local pilot uses the original YOLO11s and DINOv2 hybrid. The supervised cloud profile uses the separate release-cleared YOLO11n checkpoint, which runs faster and has lower counting accuracy. Human review is required. The live URL is pending hosting and sign-in verification. [Cloud model comparison](documentation/cloud-pilot.md#measured-comparison) [Original model licensing review](documentation/model-licensing.md) [Day 7 deployment guide](documentation/deployment.md)
 
 ## License
 

@@ -39,35 +39,33 @@ def _artifacts(root, monkeypatch):
     monkeypatch.setattr(hosting, "ROOT", root)
     manifests = root / "model"
     manifests.mkdir()
-    files = {"detector.pt": b"detector data", "classifier.pt": b"classifier data"}
-    checkpoints = {name: {"bytes": len(content), "sha256": sha256(content).hexdigest()}
-                   for name, content in files.items()}
-    (manifests / "enhanced-manifest.json").write_text(json.dumps({
-        "checkpoint": {"path": "weights/day6/detector.pt", **checkpoints["detector.pt"]},
+    manifest = manifests / "cloud-manifest.json"
+    monkeypatch.setattr(hosting, "CLOUD_MANIFEST", manifest)
+    content = b"detector data"
+    manifest.write_text(json.dumps({
+        "checkpoint": {"path": "weights/day7/detector.pt", "bytes": len(content),
+                       "sha256": sha256(content).hexdigest(), "license": "AGPL-3.0"},
     }))
-    (manifests / "presentation-manifest.json").write_text(json.dumps({
-        "brand_classifier": {"file": "day6/classifier.pt", **checkpoints["classifier.pt"]},
-    }))
-    return HostedArtifacts("owner/model", "a" * 40, "hf_fake"), files
+    return HostedArtifacts("owner/model", "a" * 40), content
 
 
 def test_verified_download_reuses_identical_cached_files(tmp_path, monkeypatch):
-    artifacts, files = _artifacts(tmp_path, monkeypatch)
+    artifacts, content = _artifacts(tmp_path, monkeypatch)
     downloads = []
 
     def download(url, token):
-        assert token == "hf_fake"
+        assert token == ""
         name = url.rsplit("/", 1)[-1]
         assert f"/resolve/{artifacts.revision}/" in url
         downloads.append(name)
-        return BytesIO(files[name])
+        return BytesIO(content)
 
     monkeypatch.setattr(hosting, "_download", download)
     artifacts.prepare()
     artifacts.prepare()
-    assert downloads == ["detector.pt", "classifier.pt"]
-    for name, expected in files.items():
-        assert (tmp_path / "weights" / "day6" / name).read_bytes() == expected
+    assert downloads == ["detector.pt"]
+    assert (tmp_path / "weights" / "day7" / "detector.pt").read_bytes() == content
+    assert not (tmp_path / "weights" / "day6").exists()
 
 
 @pytest.mark.parametrize("data", [b"", b"X" * 13, b"X" * 400])
@@ -76,7 +74,18 @@ def test_invalid_download_is_never_installed(tmp_path, monkeypatch, data):
     monkeypatch.setattr(hosting, "_download", lambda _url, _token: BytesIO(data))
     with pytest.raises(ModelUnavailable, match="retrieved and verified"):
         artifacts.prepare()
-    assert list((tmp_path / "weights" / "day6").iterdir()) == []
+    assert list((tmp_path / "weights" / "day7").iterdir()) == []
+
+
+def test_outdated_hybrid_path_is_ineligible_for_cloud_download(tmp_path, monkeypatch):
+    artifacts, _ = _artifacts(tmp_path, monkeypatch)
+    manifest = hosting.CLOUD_MANIFEST
+    contents = json.loads(manifest.read_text())
+    contents["checkpoint"]["path"] = "weights/day6/retail-yolo11s-iima-v2.pt"
+    manifest.write_text(json.dumps(contents))
+    monkeypatch.setattr(hosting, "_download", lambda *_: pytest.fail("The hybrid must stay local."))
+    with pytest.raises(ModelUnavailable, match="retrieved and verified"):
+        artifacts.prepare()
 
 
 def test_artifact_redirect_does_not_forward_token():

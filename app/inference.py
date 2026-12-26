@@ -117,7 +117,7 @@ class InferenceService:
     def __init__(
         self, detector: Detector | None = None, *, crowded_detector: Detector | None = None,
         enhanced_detector: Detector | None = None, automatic_detector: Detector | None = None,
-        prepare_weights: Callable[[], None] | None = None,
+        presentation_detector: Detector | None = None,
     ):
         from app.automatic import AutomaticDetector
         from app.presentation_detector import PresentationDetector
@@ -138,10 +138,11 @@ class InferenceService:
                 self._detectors[DetectionMode.ENHANCED],
             )
         )
-        self._detectors[DetectionMode.PRESENTATION] = PresentationDetector(
-            self._detectors[DetectionMode.ENHANCED], ROOT / "model" / "presentation-manifest.json",
-            MODE_MANIFESTS[DetectionMode.ENHANCED], ROOT / "weights",
-            prepare_weights=prepare_weights,
+        self._detectors[DetectionMode.PRESENTATION] = (
+            presentation_detector if presentation_detector is not None else PresentationDetector(
+                self._detectors[DetectionMode.ENHANCED], ROOT / "model" / "presentation-manifest.json",
+                MODE_MANIFESTS[DetectionMode.ENHANCED], ROOT / "weights",
+            )
         )
 
     def predict(self, upload: bytes, *, mode: DetectionMode = DetectionMode.STANDARD) -> Prediction:
@@ -221,12 +222,15 @@ def _read_spec(manifest: Path) -> _ModelSpec:
 class YoloDetector:
     """Load and reuse a trusted local checkpoint. Serialize predictions on this instance."""
 
-    def __init__(self, manifest: Path | None = None):
+    def __init__(self, manifest: Path | None = None, *, prepare_weights: Callable[[], None] | None = None):
         self._manifest = manifest if manifest is not None else MODE_MANIFESTS[DetectionMode.STANDARD]
+        self._prepare_weights = prepare_weights
         self._lock = Lock()
         self._loaded = None
 
     def _load(self):
+        if self._prepare_weights is not None:
+            self._prepare_weights()
         spec = _read_spec(self._manifest)
         try:
             configure_cpu(spec.cpu_threads)

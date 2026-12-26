@@ -288,6 +288,12 @@ Local development still uses SQLite. The hosted entry point checks the reviewer'
 
 The Windows rehearsal loaded the frozen model and saved two approved scans through Chromium. Both were present after restart, and the ten CSV rows matched SQLite. The owner approved the project source license and chose a local pilot after the checkpoint distribution review. Streamlit Community Cloud is the first host to try if the distribution issue is resolved. [Licensing review](documentation/model-licensing.md) [Day 7 setup and hosted acceptance checks](documentation/deployment.md)
 
+### Day 7 release-cleared cloud candidate
+
+The cloud model was fine-tuned from the official AGPL-licensed YOLO11n checkpoint on 118 training and 23 validation photos with documented CC BY 4.0 terms. An allowlist kept restricted sources outside training and validation. The fixed 18-photo comparison found 53 correct matches for the cloud model and 64 for the local hybrid. The cloud model traded counting quality for lower CPU latency, and the owner approved it for a supervised cloud demo. [Measured comparison](documentation/cloud-pilot.md#measured-comparison)
+
+The app routes local scans to the original hybrid and hosted scans to the exact released checkpoint after checksum verification. The current local SQLite pilot and model backups stay available. The cloud model passed the browser review and local restart rehearsal. An authenticated live deployment with persistent PostgreSQL still needs verification.
+
 ## 11. Practical Example
 
 Imagine a photo of shelf **S1** with tea boxes, juice bottles, and cracker bags. A shelf divider partly covers one identifiable tea box. The shopkeeper can see five tea boxes and two juice bottles in the photo. The cracker section is empty.
