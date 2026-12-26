@@ -44,6 +44,8 @@ The [final packaging follow-up](documentation/packaging-follow-up.md) documents 
 
 The local pilot uses the original YOLO11s and DINOv2 hybrid. The supervised cloud profile uses the separate release-cleared YOLO11n checkpoint, which runs faster and has lower counting accuracy. Human review is required. The live URL is pending hosting and sign-in verification. [Cloud model comparison](documentation/cloud-pilot.md#measured-comparison) [Original model licensing review](documentation/model-licensing.md) [Day 7 deployment guide](documentation/deployment.md)
 
+The approved cloud checkpoint is available as a [versioned release asset](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/releases/tag/day7-cloud-model-v1).
+
 ## License
 
 The original project source is licensed under GNU AGPL v3. Third-party materials retain their own terms. [License text](LICENSE) [Third-party credits and model provenance](documentation/model-licensing.md)

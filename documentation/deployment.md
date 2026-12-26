@@ -10,7 +10,7 @@ The pilot uses one automatic mode and asks a reviewer to approve all reported co
 | Render Free | Unsuitable for the frozen runtime | The free web service has 512 MB RAM. [Render plans](https://render.com/pricing) |
 | Hugging Face Docker Spaces | Conditional fallback | CPU Basic lists 16 GB RAM. Current documentation requires a paid plan to create a compute Space. Use it only if an eligible no-cost arrangement is confirmed. [Spaces limits](https://huggingface.co/docs/hub/spaces-overview) |
 | Neon Free | Proposed persistent demo database | PostgreSQL keeps approved counts when the app restarts. The Free plan has monthly and storage quotas. [Neon plans](https://neon.com/docs/introduction/plans) |
-| Public Hugging Face model repository | Runtime artifact store after candidate verification | Serves the release-cleared checkpoint and license from an immutable revision. The app verifies its exact size and hash. [Storage limits](https://huggingface.co/docs/hub/storage-limits) [Model upload](https://huggingface.co/docs/hub/models-uploading) |
+| Public GitHub Release asset | Verified runtime artifact store | Serves the release-cleared checkpoint and license outside Git history. The app uses the approved release tag and verifies the exact size and hash. [Day 7 cloud model v1](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/releases/tag/day7-cloud-model-v1) |
 
 The Windows CPU rehearsal used one 640 × 350 real shelf photo. Loading the model and running the first prediction took 9.23 seconds. Three warm runs had a median of 1.29 seconds. The sampled process memory peaked at 618.8 MiB. This measures the inference process on the local computer. Hosted startup, resource use and responsiveness still need a live check.
 
@@ -22,9 +22,9 @@ Before resuming hosting, confirm the permitted corresponding-source and artifact
 
 ## Prepare the artifact store
 
-After verification, upload the release-cleared detector, model card and license to a public model repository. Use the artifact provider's browser sign-in or official CLI, and record the exact 40-character artifact revision for the host. The old hybrid and its backups are local.
+The verified public GitHub Release contains the release-cleared detector, model card, and license. Configure only that release tag for the hosted app. The old hybrid and its backups are local. [Published artifact](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/releases/tag/day7-cloud-model-v1)
 
-The app streams the approved file into a temporary file and enforces its size and SHA-256 before installing the verified copy. The detector checks the file again before loading. A missing download or wrong digest keeps scans unavailable. A verified cached file can be reused across restarts. [Hugging Face repository guide](https://huggingface.co/docs/huggingface_hub/main/guides/repository)
+The app streams the approved file into a temporary file and enforces its size and SHA-256 before installing the verified copy. The detector checks the file again before loading. A missing download or wrong digest keeps scans unavailable. A verified cached file can be reused across restarts.
 
 ## Prepare PostgreSQL
 
@@ -52,8 +52,9 @@ GRANT USAGE ON SEQUENCE public.scans_sequence_seq TO smart_retail_runtime;
 SMART_RETAIL_HOSTED = "1"
 SMART_RETAIL_DATABASE_URL = "<restricted PostgreSQL connection URL>"
 SMART_RETAIL_REVIEWERS = "<comma-separated authorized Google emails>"
-SMART_RETAIL_ARTIFACT_REPOSITORY = "<owner>/<model-repository>"
-SMART_RETAIL_ARTIFACT_REVISION = "<40-character Hub commit SHA>"
+SMART_RETAIL_ARTIFACT_PROVIDER = "github"
+SMART_RETAIL_ARTIFACT_REPOSITORY = "Abdul-Jabbar311/Smart-Retail-Inventory"
+SMART_RETAIL_ARTIFACT_REVISION = "day7-cloud-model-v1"
 
 [auth]
 redirect_uri = "https://<app-subdomain>.streamlit.app/oauth2callback"

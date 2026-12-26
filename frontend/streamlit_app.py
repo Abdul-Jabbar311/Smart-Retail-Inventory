@@ -145,6 +145,7 @@ def main() -> None:
                 setting("SMART_RETAIL_ARTIFACT_REPOSITORY"),
                 setting("SMART_RETAIL_ARTIFACT_REVISION"),
                 setting("SMART_RETAIL_ARTIFACT_TOKEN"),
+                provider=setting("SMART_RETAIL_ARTIFACT_PROVIDER") or "huggingface",
             )
             store, inventory = services(connection, artifacts)
         else:

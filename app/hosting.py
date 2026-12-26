@@ -18,6 +18,7 @@ from app.inference import ModelUnavailable
 from model.detector_config import ROOT, digest
 
 CLOUD_MANIFEST = ROOT / "model" / "cloud-manifest.json"
+PROJECT_REPOSITORY = "Abdul-Jabbar311/Smart-Retail-Inventory"
 
 
 class HostedConfigurationError(ValueError):
@@ -74,10 +75,15 @@ class HostedArtifacts:
     repository: str
     revision: str
     token: str = field(default="", repr=False)
+    provider: str = "huggingface"
 
     def __post_init__(self) -> None:
         repo = r"[a-zA-Z0-9][a-zA-Z0-9._-]*/[a-zA-Z0-9][a-zA-Z0-9._-]*"
-        if (
+        if self.provider == "github":
+            if (self.repository != PROJECT_REPOSITORY or self.token
+                    or not re.fullmatch(r"day7-cloud-model-v[1-9][0-9]*", self.revision)):
+                raise HostedConfigurationError("Configure the approved public model release.")
+        elif self.provider != "huggingface" or (
             not re.fullmatch(repo, self.repository) or not re.fullmatch(r"[0-9a-f]{40}", self.revision)
             or (self.token and not re.fullmatch(r"hf_[a-zA-Z0-9]+", self.token))
         ):
@@ -107,7 +113,10 @@ class HostedArtifacts:
             return
 
         target.parent.mkdir(parents=True, exist_ok=True)
-        url = f"https://huggingface.co/{self.repository}/resolve/{self.revision}/{target.name}"
+        if self.provider == "github":
+            url = f"https://github.com/{self.repository}/releases/download/{self.revision}/{target.name}"
+        else:
+            url = f"https://huggingface.co/{self.repository}/resolve/{self.revision}/{target.name}"
         checksum = sha256()
         received = 0
         temporary = None
