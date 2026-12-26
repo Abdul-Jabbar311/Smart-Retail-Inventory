@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "task": "detect",
+  "classes": [
+    "Coca-Cola",
+    "Pepsi",
+    "Sprite",
+    "Fanta",
+    "7UP"
+  ],
+  "runtime": {
+    "python": "3.11",
+    "device": "cpu",
+    "cpu_threads": 2,
+    "torch": "2.12.0+cpu",
+    "torchvision": "0.27.0+cpu",
+    "ultralytics": "8.4.251"
+  },
+  "model_id": "retail-yolo11n-release-v1",
+  "checkpoint": {
+    "path": "weights/day7/retail-yolo11n-release-v1.pt",
+    "bytes": 5478426,
+    "sha256": "83feef22e1b34e41a973463eeef2ca6af6cc5dea71e0dda6e53c06854899dc55",
+    "license": "AGPL-3.0",
+    "source": "Day 7 release-cleared YOLO11n fine-tune"
+  },
+  "inference": {
+    "imgsz": 512,
+    "confidence": 0.2,
+    "nms_iou": 0.5,
+    "agnostic_nms": true,
+    "rect": false,
+    "max_det": 160
+  }
+}

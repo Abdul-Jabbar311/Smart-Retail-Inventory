@@ -1,6 +1,7 @@
 """Select the cloud operating point on validation and compare frozen models."""
 
 import argparse
+from dataclasses import asdict
 import json
 from pathlib import Path
 from shutil import copyfile
@@ -98,7 +99,9 @@ def benchmark(inference, paths, labels):
                           for item in result.detections])
         timings.append(perf_counter() - start)
     metrics = evaluate_counts(predicted, labels, [path.name for path in paths], NAMES)
-    metrics.update(model_id=result.model_version, average_precision=ap_summary(predicted, labels),
+    precision = ap_summary([[asdict(box) for box in row] for row in predicted],
+                           [[asdict(box) for box in row] for row in labels])
+    metrics.update(model_id=result.model_version, average_precision=precision,
                    first_seconds=setup_seconds, median_seconds=median(timings))
     return metrics
 
@@ -117,21 +120,32 @@ def main():
     detector_config.OUTPUTS = run / "evaluation-runtime"
     detector_config.configure_cpu(2)
 
-    chosen, grid = select_on_validation(selected_path, dataset)
-    manifest = {
-        "schema_version": 1, "task": "detect", "classes": NAMES,
-        "runtime": {"python": "3.11", "device": "cpu", "cpu_threads": 2,
-                    "torch": "2.12.0+cpu", "torchvision": "0.27.0+cpu", "ultralytics": "8.4.251"},
-        "model_id": MODEL_ID,
-        "checkpoint": {"path": selected_path.relative_to(ROOT).as_posix(), "bytes": selected_path.stat().st_size,
-                       "sha256": checksum, "license": "AGPL-3.0",
-                       "source": "Day 7 release-cleared YOLO11n fine-tune"},
-        "inference": {"imgsz": chosen["imgsz"], "confidence": chosen["confidence"],
-                      "nms_iou": 0.50, "agnostic_nms": True, "rect": False, "max_det": 160},
-    }
     frozen = run / "cloud-manifest.json"
-    save_json(frozen, manifest)
-    save_json(run / "validation-selection.json", {"selected": chosen, "grid": grid})
+    selection = run / "validation-selection.json"
+    if frozen.exists():
+        manifest = load_json(frozen)
+        chosen = load_json(selection)["selected"]
+        if (
+            manifest["checkpoint"]["sha256"] != checksum
+            or manifest["model_id"] != MODEL_ID
+            or any(manifest["inference"][key] != chosen[key] for key in ("imgsz", "confidence"))
+        ):
+            raise ValueError("Frozen evaluation settings no longer match the validation receipt.")
+    else:
+        chosen, grid = select_on_validation(selected_path, dataset)
+        manifest = {
+            "schema_version": 1, "task": "detect", "classes": NAMES,
+            "runtime": {"python": "3.11", "device": "cpu", "cpu_threads": 2,
+                        "torch": "2.12.0+cpu", "torchvision": "0.27.0+cpu", "ultralytics": "8.4.251"},
+            "model_id": MODEL_ID,
+            "checkpoint": {"path": selected_path.relative_to(ROOT).as_posix(), "bytes": selected_path.stat().st_size,
+                           "sha256": checksum, "license": "AGPL-3.0",
+                           "source": "Day 7 release-cleared YOLO11n fine-tune"},
+            "inference": {"imgsz": chosen["imgsz"], "confidence": chosen["confidence"],
+                          "nms_iou": 0.50, "agnostic_nms": True, "rect": False, "max_det": 160},
+        }
+        save_json(selection, {"selected": chosen, "grid": grid})
+        save_json(frozen, manifest)
     print("Frozen validation operating point", manifest["inference"], flush=True)
 
     first = load_json(ROOT / "model/enhanced-manifest.json")["checkpoint"]

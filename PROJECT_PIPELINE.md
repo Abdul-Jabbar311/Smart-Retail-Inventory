@@ -290,9 +290,9 @@ The Windows rehearsal loaded the frozen model and saved two approved scans throu
 
 ### Day 7 release-cleared cloud candidate
 
-The new candidate will start from the official AGPL-licensed YOLO11n checkpoint. It will train on a group-isolated copy of previously reviewed shelf and product photos with documented reuse terms. An allowlist keeps restricted sources and their derivatives outside training and validation. A fixed separate evaluation will compare its predictions and CPU time with the existing hybrid.
+The cloud model was fine-tuned from the official AGPL-licensed YOLO11n checkpoint on 118 training and 23 validation photos with documented CC BY 4.0 terms. An allowlist kept restricted sources outside training and validation. The fixed 18-photo comparison found 53 correct matches for the cloud model and 64 for the local hybrid. The cloud model traded counting quality for lower CPU latency, and the owner approved it for a supervised cloud demo. [Measured comparison](documentation/cloud-pilot.md#measured-comparison)
 
-The cloud will use a separate model selection only if the candidate passes verification. Its pinned checkpoint will be downloaded from a public artifact repository and checked before loading. The existing SQLite pilot, hybrid, and saved weights will remain available locally. The hosted sign-in and PostgreSQL workflow will keep the system usable from another device while the development laptop is off.
+The app routes local scans to the original hybrid and hosted scans to the exact released checkpoint after checksum verification. The current local SQLite pilot and model backups stay available. The cloud model passed the browser review and local restart rehearsal. An authenticated live deployment with persistent PostgreSQL still needs verification.
 
 ## 11. Practical Example
 

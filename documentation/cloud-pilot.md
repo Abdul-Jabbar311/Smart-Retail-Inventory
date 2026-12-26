@@ -22,6 +22,28 @@ The project verified the source terms against the downloaded export metadata. SK
 
 The split keeps reviewed scene groups and near-identical images together. The project validator checked image readability, exact duplicates, label coordinates, and all five classes. The report uses 18 separate, previously recorded shelf photos to compare the frozen candidate and the local hybrid. These regression photos stay outside training and threshold selection.
 
+The release audit compared the 141 retained images with 59 excluded SKU-110K, Flickr, and synthetic files. The 8,319 exact- and visual-hash comparisons returned zero flags. A fresh copy of the official YOLO11n base matched the training fingerprint. The trained checkpoint contains 5,478,426 bytes and has SHA-256 `83feef22e1b34e41a973463eeef2ca6af6cc5dea71e0dda6e53c06854899dc55`. [Cloud manifest](../model/cloud-manifest.json)
+
+## Measured comparison
+
+CPU training took 642.61 seconds over 12 epochs on an Intel Core i7-1165G7. The 23-photo validation set selected a 512 px size, 0.20 confidence cutoff and 0.50 cross-brand suppression IoU. Settings were frozen before the comparison on 18 separate photos with 139 reviewed products.
+
+| Measurement | Existing local hybrid | Release-cleared cloud detector |
+| --- | ---: | ---: |
+| Correctly matched visible products | 64/139 | 53/139 |
+| False boxes | 38 | 84 |
+| Precision | 62.7% | 38.7% |
+| Recall | 46.0% | 38.1% |
+| F1 | 0.531 | 0.384 |
+| mAP at 50% IoU | 0.363 | 0.247 |
+| Average count error per photo and brand | 1.189 | 1.400 |
+| Exact brand counts | 66.7% | 57.8% |
+| Median warm CPU inference | 452 ms | 63 ms |
+
+The timings use the existing four-thread hybrid and the two-thread cloud detector on the same computer. The candidate found 12 of 17 7UP units and added 32 false 7UP boxes. It matched one of 15 Sprite units. The owner approved the new profile for a supervised cloud demonstration with mandatory count review. The original hybrid remains the default for the local app.
+
+Chromium verified actual predictions from the exact release checkpoint, two corrected scans, the phone viewport, cancellation, refresh, and ten CSV rows matching SQLite after restart. The rehearsal used a separate database and the hosted loader's verified local cache. Public model delivery, signed-in use, and restart retention still need hosted evidence.
+
 ## Reproduce the run
 
 From the project checkout, run the scripts with Python 3.11 and the pinned CPU runtime. Supply the local paths to the reviewed snapshots and the official base. The scripts write new directories and verify inputs before training.

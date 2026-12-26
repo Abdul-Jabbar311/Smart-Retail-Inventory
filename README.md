@@ -42,7 +42,7 @@ The [final packaging follow-up](documentation/packaging-follow-up.md) documents 
 
 ## Hosted pilot
 
-The local pilot uses the original YOLO11s and DINOv2 hybrid. A separate release-cleared YOLO11n candidate is being evaluated for Streamlit Community Cloud. The hosted application is designed to use reviewer sign-in and persistent PostgreSQL. [Cloud candidate](documentation/cloud-pilot.md) [Original model licensing review](documentation/model-licensing.md) [Day 7 deployment guide](documentation/deployment.md)
+The local pilot uses the original YOLO11s and DINOv2 hybrid. The supervised cloud profile uses the separate release-cleared YOLO11n checkpoint, which runs faster and has lower counting accuracy. Human review is required. The live URL is pending hosting and sign-in verification. [Cloud model comparison](documentation/cloud-pilot.md#measured-comparison) [Original model licensing review](documentation/model-licensing.md) [Day 7 deployment guide](documentation/deployment.md)
 
 ## License
 
