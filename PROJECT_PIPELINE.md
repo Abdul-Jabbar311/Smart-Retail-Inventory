@@ -1,8 +1,8 @@
 # Smart Retail Inventory Project Pipeline
 
-**Completed.** Day 1 established the isolated Python 3.11 workspace, starter folders, and verified GitHub baseline. Day 2 added dataset validation, dependency checks, source audits, and a verified online-only dataset of five beverage brands. Day 3 trained and validated the pilot detector. Day 4 built and verified the local inventory backend.
+**Completed.** Day 1 established the isolated Python 3.11 workspace, starter folders, and verified GitHub baseline. Day 2 added dataset validation, dependency checks, source audits, and a verified online-only dataset of five beverage brands. Day 3 trained and validated the pilot detector. Day 4 built and verified the local inventory backend. Day 5 delivered and verified the local retail workspace.
 
-**Planned.** The dashboard, final model evaluation, and live deployment are described below as a design. The shelf example uses illustrative counts.
+**Planned.** Final model evaluation and live deployment are planned. The shelf example uses illustrative counts.
 
 Use this guide to understand the design. The [official roadmap](Reference/AGENTS.md) defines the approved scope and checkpoints. The [progress log](PROJECT_PROGRESS.md) tracks development status and verification evidence.
 
@@ -102,7 +102,7 @@ A **weight file** contains what the model learned during training. The planned m
 
 | Part | What and why | Implementation or next step |
 |---|---|---|
-| Frontend | Gives the shopkeeper one place to upload, review, and report. | `frontend/streamlit_app.py` will show the shelf selector, original and annotated images, confidence scores, editable counts, and a confirmation action. |
+| Frontend | Gives the shopkeeper one place to upload, review, and report. | `frontend/streamlit_app.py` shows the shelf selector, original and annotated images, confidence scores, editable counts, and a confirmation action. |
 | Backend | Keeps file checks and stock rules consistent across the interface and tests. | Python services in `app/` validate JPEG and PNG files, reject invalid or oversized uploads, correct image orientation, and enforce inventory rules. |
 | Model integration | Turns the approved detector into an application component. | `app/inference.py` loads the verified model once for reuse, runs CPU predictions, and returns class, score, box, and per-product count. Uploaded images stay isolated from other user sessions. |
 | Database | Saves inventory records and retains scan history. | `app/storage.py` stores products, shelf assignments, thresholds, scan IDs, timestamps, model versions, predicted counts, and approved counts. Raw photos are temporary by default. |
@@ -127,6 +127,13 @@ Each scan is a fresh snapshot of the shelf. The database retains the original pr
 - **Why.** Human approval protects stock from model mistakes. Separate predicted and approved counts preserve evidence for evaluation. A unique scan ID and one transaction protect inventory from retries and partial writes.
 - **How.** Prepare a pending review with a validated photo and a versioned prediction. Confirm whole counts for every product. The newest approved snapshot drives stock and alerts while earlier snapshots stay in history. A compatible model uses the same detector interface and product IDs. [Backend guide and verification](documentation/backend.md)
 - **Day 6 pending.** Collect more independent permission-cleared shelf images, retrain candidate detectors, and compare performance. Freeze the chosen checkpoint and thresholds before opening the final test split.
+
+### Day 5 frontend dashboard
+
+- **What.** Built Dashboard, Scan Shelf, Inventory, Scan History, and Reports. Dashboard and Inventory show the latest approved quantities. Scan History compares model predictions with the counts approved by a person. Reports exports a selected approved scan.
+- **Why.** Each screen supports a specific shelf task. The same shelf selector stays available across pages. Stock badges use a written status so their meaning is visible without relying on color.
+- **How.** Streamlit provides page routes and keeps the pending photo and review in session state. Reusable CSS and HTML components style the navigation, responsive tables, and status badges. The UI keeps the existing detector, Pillow previews, approval service, SQLite storage, Altair chart, and CSV serializer. The 60% review flag helps the reviewer find uncertain boxes and leaves the manifest's detection cutoff unchanged. [Dashboard workflow and file guide](documentation/dashboard.md)
+- **Day 6 pending.** Additional online data collection, retraining, and final test evaluation will follow the approved roadmap.
 
 ## 6. System Architecture
 

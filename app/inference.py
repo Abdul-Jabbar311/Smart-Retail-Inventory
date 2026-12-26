@@ -9,7 +9,7 @@ import re
 from threading import Lock
 from typing import Protocol
 
-from PIL import Image, ImageOps
+from PIL import Image, ImageOps, JpegImagePlugin, PngImagePlugin
 
 from app.products import PRODUCTS, PRODUCT_BY_NAME, PRODUCT_IDS
 from model.detector_config import ROOT, configure_cpu, digest
@@ -62,16 +62,24 @@ def decode_image(upload: bytes) -> Image.Image:
     if not isinstance(upload, bytes) or not 0 < len(upload) <= MAX_UPLOAD_BYTES:
         raise InvalidImage("Upload a JPEG or PNG file of at most 10 MiB.")
 
-    formats = ("JPEG", "PNG")
+    # Use Pillow's JPEG and PNG decoders directly. Loading Ultralytics replaces
+    # Image.open with a fallback that tries to import a HEIF plugin on invalid data.
+    if upload.startswith(b"\xff\xd8\xff"):
+        decoder = JpegImagePlugin.JpegImageFile
+    elif upload.startswith(b"\x89PNG\r\n\x1a\n"):
+        decoder = PngImagePlugin.PngImageFile
+    else:
+        raise InvalidImage("Upload a complete, readable JPEG or PNG file.")
+
     try:
-        with Image.open(BytesIO(upload), formats=formats) as probe:
+        with decoder(BytesIO(upload)) as probe:
             if probe.width * probe.height > MAX_IMAGE_PIXELS:
                 raise InvalidImage("The image exceeds 16 million pixels.")
             if getattr(probe, "n_frames", 1) != 1:
                 raise InvalidImage("Upload one still image.")
             probe.verify()
 
-        with Image.open(BytesIO(upload), formats=formats) as decoded:
+        with decoder(BytesIO(upload)) as decoded:
             with ImageOps.exif_transpose(decoded) as oriented:
                 if oriented.has_transparency_data:
                     with oriented.convert("RGBA") as rgba:
@@ -83,7 +91,7 @@ def decode_image(upload: bytes) -> Image.Image:
         raise InvalidImage("The image exceeds the decoder's size limit.") from error
     except InvalidImage:
         raise
-    except (OSError, SyntaxError, EOFError, ValueError) as error:
+    except (OSError, SyntaxError, EOFError, ValueError, IndexError) as error:
         raise InvalidImage("Upload a complete, readable JPEG or PNG file.") from error
 
 

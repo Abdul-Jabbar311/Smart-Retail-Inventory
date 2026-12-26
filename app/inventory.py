@@ -86,6 +86,10 @@ class InventoryService:
         )
 
     def stock(self, shelf_id: str) -> tuple[StockLevel, ...]:
+        return self.overview(shelf_id)[1]
+
+    def overview(self, shelf_id: str) -> tuple[Snapshot | None, tuple[StockLevel, ...]]:
+        """Use one approved scan for both the dashboard timestamp and quantities."""
         products = self._store.products_for(shelf_id)
         latest = self._store.latest(shelf_id)
         counts = {row.product_id: row.approved for row in latest.counts} if latest else {}
@@ -93,4 +97,4 @@ class InventoryService:
         for product in products:
             approved_count = counts.get(product.id)
             levels.append(StockLevel(product, approved_count, stock_status(approved_count, product.threshold)))
-        return tuple(levels)
+        return latest, tuple(levels)
