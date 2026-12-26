@@ -89,11 +89,15 @@ jobs:
           SMART_RETAIL_HOSTED: '1'
           SMART_RETAIL_REVIEWERS: reviewer@example.test
         run: |
-          python - <<'PY'
+          python -I - <<'PY'
           from pathlib import Path
           import os
+          import sys
           from streamlit.testing.v1 import AppTest
 
+          root = Path.cwd()
+          assert str(root) not in sys.path
+          sys.path.insert(0, str(root / 'frontend'))
           database = Path(os.environ["RUNNER_TEMP"]) / "anonymous-inventory.db"
           os.environ["SMART_RETAIL_DB"] = str(database)
           app = AppTest.from_file("frontend/streamlit_app.py", default_timeout=15).run()

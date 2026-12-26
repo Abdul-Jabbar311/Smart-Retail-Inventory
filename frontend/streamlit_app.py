@@ -4,10 +4,16 @@ from html import escape
 import logging
 import os
 from pathlib import Path
+import sys
 
 import streamlit as st
 from sqlalchemy.exc import SQLAlchemyError
 from streamlit.errors import StreamlitAuthError, StreamlitSecretNotFoundError
+
+# Streamlit can execute this file with only its frontend directory on the import path.
+project_root = str(Path(__file__).resolve().parents[1])
+if project_root not in sys.path:
+    sys.path.insert(0, project_root)
 
 from app.hosting import CLOUD_MANIFEST, HostedArtifacts, HostedConfigurationError, approved_reviewer, hosted_database
 from app.inference import InferenceService, YoloDetector
