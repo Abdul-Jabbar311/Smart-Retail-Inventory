@@ -188,3 +188,9 @@
 - Verified the release model through real local browser uploads, approved corrections, the phone viewport, cancellation, refresh, and ten CSV rows matching two SQLite scans after restart. The existing local pilot and model backups remain available. Hosted artifact publication, Google sign-in, database credentials, and live URL verification are pending.
 
 - Published the authorized Day 7 model as a public GitHub Release asset outside Git history. An anonymous download matched the 5,478,426-byte checkpoint and its SHA-256. The Free database project and hosted sign-in are being configured. [Published model](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/releases/tag/day7-cloud-model-v1)
+
+### Day 7 first cloud launch
+
+- Verified the hosted application services against the restricted Neon Free role over TLS. Loaded the checksum-verified public model from a fresh cache and ran inference with the real backend. Inventory history was unchanged by that check.
+- Configured Google sign-in for the single approved test account. Saved the provider settings in Streamlit secrets and submitted the deployment from `main` using Python 3.11.
+- Streamlit's first build reached the entry file but failed at `import app.hosting`. Reproduced the missing `app` package with an isolated Python import path. The entry file now adds the repository root before it imports project code. CI exercises the same import-path conditions on the hosted sign-in screen. Hosted login, inventory updates, mobile layout, CSV, and restart verification remain pending.

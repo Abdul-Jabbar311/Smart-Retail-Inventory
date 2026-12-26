@@ -294,6 +294,8 @@ The cloud model was fine-tuned from the official AGPL-licensed YOLO11n checkpoin
 
 The app routes local scans to the original hybrid and hosted scans to the exact released checkpoint after checksum verification. The current local SQLite pilot and model backups stay available. The cloud model passed the browser review and local restart rehearsal. An authenticated live deployment with persistent PostgreSQL still needs verification.
 
+The entry file adds the repository root to Python's import path before loading the inventory and detection packages. Streamlit Community Cloud's first launch failed at that import. The CI sign-in check now starts Python in isolation with the `frontend/` directory on the import path to exercise the same startup conditions.
+
 ## 11. Practical Example
 
 Imagine a photo of shelf **S1** with tea boxes, juice bottles, and cracker bags. A shelf divider partly covers one identifiable tea box. The shopkeeper can see five tea boxes and two juice bottles in the photo. The cracker section is empty.
