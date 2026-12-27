@@ -300,6 +300,10 @@ The entry file adds the repository root to Python's import path before loading t
 
 Streamlit runs the dashboard and its model even when the project laptop is off. Google verifies the reviewer. The app checks the account against its allowlist, then connects to the separate Neon PostgreSQL database. `SSL_CERT_FILE` points the cloud process to the host's CA bundle so PostgreSQL can verify the certificate and hostname. Approved stock is stored in Neon and remains available independently of the app process. [Live pilot](https://smart-retail-inventory-pilot.streamlit.app/) [Verification evidence](documentation/deployment.md#verified-live-pilot)
 
+### Day 8 implementation notebook
+
+The submission notebook calls the verified project modules for image validation, detection, evaluation, and count approval. It preserves the original 12-epoch training history, the frozen two-model replay on 18 photos, comparison tables, and six figures. Its inventory example uses a temporary SQLite database. A clean checkout reran the public model using the pinned GitHub Release and the notebook's credited previews. The optional hybrid requires two authorized local weights. [Implementation notebook](submission/Smart_Retail_Inventory.ipynb)
+
 ## 11. Practical Example
 
 Imagine a photo of shelf **S1** with tea boxes, juice bottles, and cracker bags. A shelf divider partly covers one identifiable tea box. The shopkeeper can see five tea boxes and two juice bottles in the photo. The cracker section is empty.
