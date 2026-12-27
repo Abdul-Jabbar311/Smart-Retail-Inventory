@@ -201,3 +201,8 @@
 - Fixed the PostgreSQL connection by making the runtime use Streamlit's Linux CA bundle, with certificate and hostname verification still enabled. The dashboard opened and produced annotated detections using `retail-yolo11n-release-v1` on the uploaded image.
 - Used the approved backend and a licensed reference photo to verify a real Neon snapshot. Saved five visible units after count correction. A repeat approval kept one record. Low-stock and out-of-stock rules, the five-row CSV, and an independent database reconnection passed. [Hosted verification](documentation/deployment.md#verified-live-pilot)
 - After the owner-approved reboot request, the browser reconnected and displayed the same scan in History and Reports. The report showed the corrected units and stock badges. The reports controls were present in a 516-pixel browser window. The browser file download still needs a check on the hosted app.
+
+### Day 7 repository overview
+
+- Verified the public GitHub description and website field point readers to the supervised pilot. The README now opens with the live demo, explains reviewer access, and links to setup, deployment, dataset provenance, and measured model limitations.
+- Rendered Dashboard and Reports in Chromium using a copy of the approved rehearsal database. The screenshots show the stock chart and corrected-count report. [Repository overview](README.md) [Day 7 issue](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/issues/11)
