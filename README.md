@@ -1,65 +1,106 @@
-# AI-Based Smart Retail Inventory Management Using Deep Learning and Computer Vision
+# Smart Retail Inventory
 
-Smart Retail Inventory is a university prototype for counting visible products in a shelf photo. A shopkeeper can review detected products, correct counts, confirm a shelf scan, view low-stock alerts, and export a CSV.
+[![Open the live demo](https://img.shields.io/badge/Live%20Demo-Open%20the%20pilot-047857?style=for-the-badge)](https://smart-retail-inventory-pilot.streamlit.app/)
 
-## Prototype scope
+[![Project checks](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/actions/workflows/checks.yml) [![Python 3.11](https://img.shields.io/badge/Python-3.11-245787)](https://www.python.org/downloads/) [![GNU AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-374151)](LICENSE)
 
-- One store, one shelf per scan, and five target beverage brands. [Day 2 product scope](documentation/requirements.md#provisional-product-list)
-- A YOLO detector for visible items and a Streamlit interface for review and inventory history.
-- SQLite for local development and PostgreSQL for durable hosted storage in the supervised pilot.
+Turn a supermarket shelf photo into a reviewable stock count. Smart Retail Inventory detects visible units of **Coca-Cola, Pepsi, Sprite, Fanta, and 7UP**, then gives a reviewer the final say before the counts become part of inventory. It is a supervised university pilot built around one store and one shelf per scan.
 
-## Development setup
+**Live access requires an approved Google account.** The sign-in page is public. The app opens inventory and uploads after it verifies your identity and finds your email on the reviewer's allowlist. Ask the repository owner for access if you are evaluating the project. [Live demo](https://smart-retail-inventory-pilot.streamlit.app/) · [Verified deployment](documentation/deployment.md#verified-live-pilot)
 
-The project targets Python 3.11. In a prepared Windows workspace, `.venv` contains the isolated interpreter and its packages. From the project root, `.\.venv\Scripts\python.exe --version` reports the version without requiring PowerShell activation.
+## What you can do
 
-On Windows with Python 3.11 registered in the Python launcher and no existing `.venv`, `py -3.11 -m venv .venv` creates the environment. The full application dependencies are pinned in [requirements.txt](requirements.txt).
+- **Scan a shelf.** Upload a JPEG or PNG and compare the original photo with labeled detection boxes and confidence scores.
+- **Review AI counts.** Correct any of the five counts before approving a scan. An empty shelf requires its own confirmation.
+- **Monitor stock.** See the latest approved quantities, low-stock and out-of-stock alerts, and the last update time.
+- **Trace changes.** Open scan history and export a CSV with the original AI counts, approved counts, stock statuses, and model version. A repeated confirmation keeps one scan record.
 
-## Run the local dashboard
+## Screenshots
 
-From the project folder in the prepared Windows workspace, run the following command using the environment that already contains the CPU detector.
+Actual app screens from the browser rehearsal with approved demo data.
 
-```powershell
-.\outputs\day3\venv\Scripts\python.exe -m streamlit run frontend\streamlit_app.py --server.address 127.0.0.1 --server.port 8505 --server.headless true
+![Dashboard with approved stock totals, a chart, and stock alerts](documentation/screenshots/dashboard.png)
+
+<details>
+<summary>View the Reports screen</summary>
+
+![Report with separate AI and approved quantities, stock badges, and the Download CSV button](documentation/screenshots/reports.png)
+
+</details>
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Google[Google sign-in] -->|Verified reviewer| UI[Streamlit dashboard]
+    Photo[Shelf photo] --> UI
+    UI -->|Validated image| Model[CPU object detection]
+    Release[Versioned GitHub Release] -->|Checksum-verified weight| Model
+    Model -->|Boxes and AI counts| Review[Reviewer confirms quantities]
+    Review --> Inventory[Python inventory service]
+    Inventory -->|SQLAlchemy| Cloud[(Neon PostgreSQL online)]
+    Inventory -->|SQLAlchemy| Local[(SQLite for local development)]
+    Inventory -->|Approved counts| UI
 ```
 
-Open [http://127.0.0.1:8505](http://127.0.0.1:8505) in your browser. Start with **Scan Shelf**, upload a JPEG or PNG, and correct any AI counts before confirming. **Dashboard** shows approved quantities and alerts, and **Inventory** lets you search and filter stock. Compare predictions and approved counts in **Scan History**, then download a CSV from **Reports**.
+The release download is part of the hosted path. Each approved scan is saved as a snapshot. The latest snapshot drives the dashboard, and earlier scans stay in history.
 
-A fresh Python 3.11 environment can install the runtime with `python -m pip install -r requirements.txt`. Run the presentation detector with the two verified local files referenced by the [presentation manifest](model/presentation-manifest.json) and [IIMA localizer manifest](model/enhanced-manifest.json). SQLite creates a local database on first launch. See the [dashboard guide](documentation/dashboard.md) for a manual check and the file guide.
+| Technology | Role |
+| --- | --- |
+| Python 3.11 and Streamlit | Run the application and its browser interface. |
+| Ultralytics YOLO and PyTorch | Detect and count products on CPU. DINOv2 adds brand classification in the local hybrid. |
+| Pillow and Altair | Validate and annotate photos, and display approved stock charts. |
+| SQLAlchemy, SQLite, and Neon PostgreSQL | Use the same inventory logic with a local file or a persistent hosted database. |
+| GitHub Actions, Streamlit Community Cloud, and Google OAuth | Test changes, run the public web service, and grant access to approved reviewers. |
 
-The [Day 6 model comparison](documentation/balanced-evaluation.md) records five-brand label coverage, the licensed shelf sources, and performance on the original and crowded development photos.
+## Install and run locally
 
-The [data-focused follow-up](documentation/data-focused-evaluation.md) compares a reviewed expansion of those training scenes and a two-stage bottle-and-brand prototype on the same development photos.
+Install Git and Python 3.11. Run these commands in Windows PowerShell.
 
-The [Roboflow bottle expansion](documentation/roboflow-bottles-evaluation.md) records how polygon labels were converted to detection boxes and how the extra cooler scenes were screened for training.
+```powershell
+git clone https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory.git
+cd Smart-Retail-Inventory
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m streamlit run frontend/streamlit_app.py --server.address 127.0.0.1 --server.port 8505
+```
 
-Scan Shelf uses IIMA YOLO11s to find products and DINOv2 to check uncertain brands. Review the AI count for each of the five brands before confirming a scan. The complete ten-photo evaluation, including weak results and model timings, is available in the prepared workspace under `outputs/day6/unified-study/fresh-results/`. [Detector evidence and limitations](documentation/automatic-shelf-evaluation.md)
+Open [http://127.0.0.1:8505](http://127.0.0.1:8505). The app creates its SQLite database on first use. Local image detection requires trusted copies of the two project checkpoints at the paths defined by the [YOLO11s manifest](model/enhanced-manifest.json) and [DINOv2 manifest](model/presentation-manifest.json). The app checks their hashes before loading. Use the live pilot to try detection through the public checkpoint. [Local dashboard guide](documentation/dashboard.md)
 
-The [presentation model report](documentation/presentation-model-selection.md) contains the model comparisons, fresh test results, limitations, and a live demonstration walkthrough.
+Run the automated tests from the project root.
 
-The [low-resolution shelf diagnostic](documentation/low-resolution-shelf-diagnostic.md) records the exact-photo comparison and the limits of dense-shelf counting.
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m pytest -q
+```
 
-The [final packaging follow-up](documentation/packaging-follow-up.md) documents the latest detector comparison and supervised deployment readiness.
+GitHub Actions also tests the Linux CPU startup and PostgreSQL persistence.
 
-## Hosted pilot
+## Deploy the hosted pilot
 
-The supervised pilot runs on Streamlit Community Cloud with Neon Free PostgreSQL. Open the app and sign in with an approved Google reviewer account. Human review is required before saving counts. [Open the live pilot](https://smart-retail-inventory-pilot.streamlit.app/) [Deployment and verification](documentation/deployment.md#verified-live-pilot)
+1. **Database.** Create a dedicated Neon PostgreSQL database, seed the schema with an administrator connection, and give the app a restricted runtime login. Use certificate and hostname verification.
+2. **Authentication.** Create a Google OAuth web client. Set its callback to `https://<your-app>.streamlit.app/oauth2callback` and approve each reviewer in the application allowlist and Google test audience.
+3. **Hosting.** In Streamlit Community Cloud select this GitHub repository, branch `main`, file `frontend/streamlit_app.py`, and Python 3.11. Add the database connection, OAuth credentials, cookie secret, reviewer allowlist, and release settings in Streamlit Secrets.
+4. **Model.** Use the `day7-cloud-model-v1` GitHub Release. The app checks the checkpoint’s byte count and SHA-256 against its manifest before loading it.
+5. **Updates.** Push a branch, open a pull request, and merge to `main` after approval and passing checks. Streamlit picks up changes on its configured branch. Check sign-in and one approved scan after an app or model update.
 
-The cloud pilot uses a release-cleared YOLO11n checkpoint. The original YOLO11s and DINOv2 hybrid remains the local model. YOLO11n runs faster and had lower counting accuracy in our comparison. [Measured comparison](documentation/cloud-pilot.md#measured-comparison) [Original model licensing review](documentation/model-licensing.md)
+[Deployment steps, settings, and checks](documentation/deployment.md) · [Verified public model release](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/releases/tag/day7-cloud-model-v1)
 
-The approved cloud checkpoint is available as a [versioned release asset](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/releases/tag/day7-cloud-model-v1).
+## Model choice and limitations
 
-## License
+The cloud app runs a **YOLO11n** detector fine-tuned on training images with verified CC BY 4.0 source terms. The released checkpoint is about 5.5 MB and runs on CPU. The **YOLO11s + DINOv2** hybrid performed better in the comparison and remains available locally. Some of its training inputs have restrictions or unresolved redistribution terms, so the existing hybrid checkpoints stayed local. [Training provenance and evaluation](documentation/cloud-pilot.md) · [Licensing review](documentation/model-licensing.md)
 
-The original project source is licensed under GNU AGPL v3. Third-party materials retain their own terms. [License text](LICENSE) [Third-party credits and model provenance](documentation/model-licensing.md)
+Both models were compared on the same **18 shelf photos and 139 labeled visible products**. Timing is median warm inference on the same local CPU.
 
-## Development progress
+| Model | Matched products | Precision | Recall | Count MAE | CPU time |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Cloud YOLO11n | 53 / 139 | 38.7% | 38.1% | 1.400 | 63 ms |
+| Local YOLO11s + DINOv2 | 64 / 139 | 62.7% | 46.0% | 1.189 | 452 ms |
 
-Day 1 setup is complete. The isolated development environment and the first push to `main` were verified. See the [eight-day roadmap](Reference/AGENTS.md) for the planned work and the [progress log](PROJECT_PROGRESS.md) for the baseline commit and verification details.
+Count MAE is the average absolute difference between the predicted and labeled quantity per photo and brand. The detector can miss visible units or confuse brands, especially with small labels, crowded shelves, glare, and unusual packaging. A photo covers the visible shelf face. Backroom and hidden stock are outside this pilot. **Check every count before approving it.** [Measured comparison](documentation/cloud-pilot.md#measured-comparison)
 
-Day 2 prepared and verified an online-only dataset for Coca-Cola, Pepsi, Sprite, Fanta, and 7UP. It contains 56 training images, 7 real shelf validation images, and 8 real shelf test images. Photos and labels stay outside Git. The dataset covers a small prototype. [Dataset counts and sources](documentation/data-card.md#verified-online-only-split)
+## Project references
 
-Day 3 trained a lightweight YOLO11n detector on the local CPU. The selected checkpoint is available locally and has preliminary results on seven validation photos. [Training commands and results](documentation/training.md#day-3-performance-follow-up)
+[Technical pipeline](PROJECT_PIPELINE.md) · [Progress and evidence](PROJECT_PROGRESS.md) · [Dataset sources and labels](documentation/data-card.md) · [Eight-day roadmap](Reference/AGENTS.md)
 
-Day 4 added local image inference, reviewed inventory counts, SQLite snapshots, and backend tests. [Backend setup, verification, and viva notes](documentation/backend.md)
-
-Day 5 added the five-page Streamlit workspace for stock, photo review, inventory search, scan history, and CSV exports. [Dashboard setup and walkthrough](documentation/dashboard.md)
+The original project source is licensed under GNU AGPL v3. Third-party models and material retain their own terms. [License](LICENSE) · [Third-party credits](documentation/model-licensing.md)
