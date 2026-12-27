@@ -302,7 +302,7 @@ Streamlit runs the dashboard and its model even when the project laptop is off. 
 
 ### Day 8 implementation notebook
 
-The submission notebook calls the verified project modules for image validation, detection, evaluation, and count approval. It preserves the original 12-epoch training history, the frozen two-model replay on 18 photos, comparison tables, and six figures. Its inventory example uses a temporary SQLite database. A clean checkout reran the public model using the pinned GitHub Release and the notebook's credited previews. The optional hybrid requires two authorized local weights. [Implementation notebook](submission/Smart_Retail_Inventory.ipynb)
+The submission notebook includes the reviewed validation, YOLO and hybrid inference, evaluation, and SQLAlchemy inventory code directly in its cells. It preserves the original 12 training epochs and the comparison on 18 held-out photos. Its verified standalone path uses embedded evidence, the checksum-pinned public detector, and temporary SQLite. The optional hybrid and complete dataset replay require authorized files. [Implementation notebook](submission/Smart_Retail_Inventory.ipynb)
 
 ## 11. Practical Example
 
