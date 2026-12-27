@@ -101,6 +101,8 @@ Count MAE is the average absolute difference between the predicted and labeled q
 
 ## Project references
 
+[University implementation notebook](submission/Smart_Retail_Inventory.ipynb) includes the core implementation, saved training and evaluation results, and a standalone public-model and inventory workflow.
+
 [Technical pipeline](PROJECT_PIPELINE.md) · [Progress and evidence](PROJECT_PROGRESS.md) · [Dataset sources and labels](documentation/data-card.md) · [Eight-day roadmap](Reference/AGENTS.md)
 
 The original project source is licensed under GNU AGPL v3. Third-party models and material retain their own terms. [License](LICENSE) · [Third-party credits](documentation/model-licensing.md)

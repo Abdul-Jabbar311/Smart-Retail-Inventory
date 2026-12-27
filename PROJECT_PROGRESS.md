@@ -9,7 +9,7 @@
 | 5 | Dashboard | Complete | Five-page dashboard verified on desktop and phone. [Dashboard results](documentation/dashboard.md#verified-results) [Merged PR #8](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/pull/8) | Maintain the verified design. |
 | 6 | Evaluation and CI | Complete | The frozen hybrid and one automatic mode were approved for supervised use. [Final Day 6 results](documentation/packaging-follow-up.md) [Merged PR #10](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/pull/10) | Keep the selected model frozen for Day 7. |
 | 7 | Online deployment | Live pilot | Streamlit serves the approved reviewer workflow over Neon Free. Verified Google sign-in, real shelf detection, and a corrected PostgreSQL scan. [Live pilot](https://smart-retail-inventory-pilot.streamlit.app/) [Verification](documentation/deployment.md#verified-live-pilot) [Issue #11](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/issues/11) | Finish any remaining hosted acceptance checks listed in the deployment guide. |
-| 8 | Release and viva | Pending | — | Rehearse submission. |
+| 8 | Release and viva | In Progress | The implementation notebook ran successfully with both models, and a clean checkout reran the public profile. [Notebook](submission/Smart_Retail_Inventory.ipynb) [Issue #18](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/issues/18) | Presentation preparation is with the project owner. |
 
 ## Day 1 workspace evidence
 
@@ -206,3 +206,15 @@
 
 - Verified the public GitHub description and website field point readers to the supervised pilot. The README now opens with the live demo, explains reviewer access, and links to setup, deployment, dataset provenance, and measured model limitations.
 - Rendered Dashboard and Reports in Chromium using a copy of the approved rehearsal database. The screenshots show the stock chart and corrected-count report. [Repository overview](README.md) [Day 7 issue](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/issues/11)
+
+### Day 8 university implementation notebook
+
+- Executed all 11 code cells and saved six figures. Both frozen profiles reproduced the recorded comparison totals on 18 held-out photos and 139 labeled units. Displayed the original 12 training epochs and verified the output in Chromium. [Implementation notebook](submission/Smart_Retail_Inventory.ipynb)
+- Confirmed the public YOLO11n download and inference in a clean checkout with no local dataset or private checkpoints. That run still produced charts, predictions, reviewed SQLite records, stock statuses, and CSV rows. Optional model training was skipped in both runs.
+- Reviewed the notebook's visible outputs and embedded evidence. Published examples are credited CC BY 4.0 previews. The notebook uses a fresh temporary SQLite database and holds no connection settings for the live app. [Day 8 issue](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/issues/18)
+
+### Day 8 final academic revision
+
+- Finalized the standalone notebook with the core project implementation inline, clickable contents, academic references, metric formulas, and architecture and methodology diagrams. The instructor copy and original backup are local. The existing GitHub notebook contains the same technical work with a project-only cover.
+- Executed 16 cells in a clean Python 3.11 environment. Verified both frozen checkpoints on all 18 reference images, the reviewed training and validation split, and a temporary SQLite approval and reporting workflow. Saved seven figures and checked 16 navigation links. Chromium rendered the notebook and followed an evaluation link.
+- Reran a renamed file with no repository imports, no private datasets, and no hybrid checkpoints. The public release model, embedded evidence, figures, and inventory example ran successfully. The original 12 training epochs are recorded evidence. [Implementation notebook](submission/Smart_Retail_Inventory.ipynb) [Existing review](https://github.com/Abdul-Jabbar311/Smart-Retail-Inventory/pull/19)
